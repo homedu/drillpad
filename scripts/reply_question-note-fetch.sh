@@ -47,7 +47,7 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     ensure_file QUESTION_NOTE_FILE="${DIR_USER}/quiz_bank/${QUIZ}/question_note/${QID}.html" || { echo $?; exit 1;}
     NOTE=$(cat "${QUESTION_NOTE_FILE}")
 
-    jq -n --arg s "success" --arg c "${NOTE}" '{ status: $s, note: $c }'
+    jq -n --arg s "success" --arg n "${NOTE}" '{ status: $s, note: $n }'
 
 else
 

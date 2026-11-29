@@ -23,7 +23,8 @@ const prompt = {
         answer_explanation: "解释为什么这个选项是正确答案？",
         incorrect_explanation: "解释为什么其他选项是错误答案？",
         tested_topic: "题目测试了哪些知识点？",
-        other_notes: "通过该题的考察，还有哪些与考试相关的知识点需要掌握或注意的？"
+        other_notes: "通过该题的考察，还有哪些与考试相关的知识点需要掌握或注意的？",
+        ai_reply_lang: ""
     },
     wordly_wise: {
         quiz_name: `这是一道关于英语词汇学习的练习题,`,
@@ -39,7 +40,8 @@ const prompt = {
         answer_explanation: "解释为什么这个选项是正确答案？",
         incorrect_explanation: "解释为什么其他选项是错误答案？",
         tested_topic: "",
-        other_notes: "通过该题的考察，有哪些相关知识点需要掌握或注意的？"
+        other_notes: "通过该题的考察，有哪些相关知识点需要掌握或注意的？",
+        ai_reply_lang: "(使用全英文回复此问题)"
     },
     writing_describe_scene: {
         quiz_name: `这是一道英文写作练习题`,
@@ -55,7 +57,8 @@ const prompt = {
         answer_explanation: "最后, 给出该写作题目的优秀范文。",
         incorrect_explanation: "",
         tested_topic: "",
-        other_notes: "通过该题的考察，总结出类似场景的写作思路、词伙及惯用的句式; 帮助考生举一反三。"
+        other_notes: "通过该题的考察，总结出类似场景的写作思路、词伙及惯用的句式; 帮助考生举一反三。",
+        ai_reply_lang: "(使用全英文回复此问题)"
     }
 }
 

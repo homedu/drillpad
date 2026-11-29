@@ -178,6 +178,8 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
             });
             if (r !== null) {
                 // console.log(r);
+                // TODO: save a modified copy to user's own question's prompt
+                //
                 inputPromptRef.current.value = r.text;
                 aiSubmittingRef.current = true;
                 formAIRef.current.requestSubmit();

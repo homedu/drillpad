@@ -15,7 +15,7 @@
  *   width   初始宽度（默认 420）
  *   height  初始高度（默认 300）
  *   onClose 窗口关闭后的回调
- *   fontSize 初始字号 "small" | "medium"(默认) | "large"；窗口底部工具栏可随时切换
+ *   fontSize 初始字号 "small" | "medium"(默认) | "large" | "extra"；窗口底部工具栏可随时切换
  *   format  "auto"(默认，自动识别) | "html" | "text"
  *           auto：字符串中含有有效 HTML 标签则按 HTML 渲染，否则按纯文本显示
  *
@@ -43,8 +43,9 @@ const FONT_LEVELS = [
     { key: "small", label: "S", px: 14, zoom: 14 / 18 },
     { key: "medium", label: "M", px: 18, zoom: 1 },
     { key: "large", label: "L", px: 22, zoom: 22 / 18 },
+    { key: "extra", label: "X", px: 26, zoom: 26 / 18 },
 ];
-const mFontSize = new Map([["S", 10], ["M", 12], ["L", 14]]);
+const mFontSize = new Map([["S", 12], ["M", 13], ["L", 14], ["X", 15]]);
 const EDGE = 6;
 const CORNER = 14;
 
@@ -392,7 +393,7 @@ export function FloatingWindow({
 /**
  * 函数式调用：显示一个浮窗。
  * @param {string} text 要显示的文本
- * @param {{title?:string,width?:number,height?:number,format?:"auto"|"html"|"text",fontSize?:"small"|"medium"|"large",onClose?:Function}} [options]
+ * @param {{title?:string,width?:number,height?:number,format?:"auto"|"html"|"text",fontSize?:"small"|"medium"|"large"|"extra",onClose?:Function}} [options]
  * @returns {{close:()=>void, update:(text:string)=>void}}
  */
 export function showFloatingWindow(text, options = {}) {
