@@ -160,3 +160,4 @@ web/service_upload/.bun-cache
 web/service_upload/uploads
 web/service_upload/svr-upload
 scripts/deploy/uploads
+scripts/self-check/*.txt

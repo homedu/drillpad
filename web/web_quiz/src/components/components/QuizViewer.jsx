@@ -367,11 +367,11 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
                             <button type="button" className={tw.cardButton} onClick={(e) => handleBookmark(q.id, q.type, index, e)} data-bookmark={isBookmarked}>
                                 <BookmarkIcon index={index} bookmarked={bookmarked} />
                             </button>
-                            <button type="button" className={tw.cardButton} onClick={(e) => handleRating(q.id, q.type, index, e)}>
-                                <RatingIcon value={ratings?.[q.id]} />
-                            </button>
                             {submitted && (
                                 <div>
+                                    <button type="button" className={tw.cardButton} onClick={(e) => handleRating(q.id, q.type, index, e)}>
+                                        <RatingIcon value={ratings?.[q.id]} />
+                                    </button>
                                     <button type="button" className={tw.cardButton} onClick={(e) => handleNote(q.id, q.type, e)}>
                                         <NoteIcon />
                                     </button>
