@@ -445,7 +445,7 @@ export function useNatsFetch() {
     }, []);
 
     const fetch_group_content = useCallback(async (user, quiz, group, ...other_groups) => {
-        const topic = other_groups.length ? TOPIC.T_GROUPS_CONTENT_FETCH : TOPIC.T_GROUP_CONTENT_FETCH;
+        const topic = other_groups.length ? TOPIC.T_GROUPS_REF_FETCH : TOPIC.T_GROUP_REF_FETCH;
         const payload = other_groups.length ? {
             user,
             quiz,
@@ -538,7 +538,7 @@ export function useNatsFetch() {
         };
         setLoading(true);
         try {
-            const result = await reqNATS(TOPIC.T_GROUP_CONTENT_SAVE, payload, { timeout: 10000 });
+            const result = await reqNATS(TOPIC.T_GROUP_REF_SAVE, payload, { timeout: 10000 });
             if (result === null || !result.status || !Object.hasOwn(result, 'path')) {
                 throw new NatsResponseParseError(
                     "响应中缺少 status 或 path 字段",

@@ -18,8 +18,9 @@
     "T_QUESTION_PROMPT_FETCH": "question-prompt-fetch",
     "T_QUESTION_PROMPT_SAVE": "question-prompt-save",
     "T_QID_PREVNEXT": "qid-prevnext",
-    "T_GROUP_CONTENT_SAVE": "group-content-save",
-    "T_GROUP_CONTENT_FETCH": "group-content-fetch",
-    "T_GROUPS_CONTENT_FETCH": "groups-content-fetch",
+    "T_GROUP_REF_SAVE": "group-ref-save",
+    "T_GROUP_REF_FETCH": "group-ref-fetch",
+    "T_GROUPS_REF_FETCH": "groups-ref-fetch",
+    "T_GROUP_REF_LIST": "group-ref-list",
     "T_GROUP_LIST": "group-list"
 }
