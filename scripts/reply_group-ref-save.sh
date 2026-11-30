@@ -46,27 +46,27 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
         exit 1
     }
 
-    ensure_file GROUP_CONTENT_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1;}
+    ensure_file GROUP_REF_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1;}
 
     [[ -z "${CONTENT}" ]] && {
-        rm -rf "${GROUP_CONTENT_FILE}"
+        rm -rf "${GROUP_REF_FILE}"
         jq -n --arg s "success" --arg p "" '{ status: $s, path: $p }'
         exit 0
     }
 
-    cat <<< "${CONTENT}" > "${GROUP_CONTENT_FILE}"
+    cat <<< "${CONTENT}" > "${GROUP_REF_FILE}"
 
-    jq -n --arg s "success" --arg p "${GROUP_CONTENT_FILE}" '{ status: $s, path: $p }'
+    jq -n --arg s "success" --arg p "${GROUP_REF_FILE}" '{ status: $s, path: $p }'
 
     # TODO: add to quiz-fetch.sh
     #
     # # /var/www/qdp_users must exist AND be set in Caddyfile as "root * /var/www/qdp_users"
     # require_dir FETCH_ROOT="/var/www/qdp_users" || { echo $?; exit 1;}
     # # will be appended to /var/www/qdp_users/
-    # GROUP_CONTENT_OUT="${CUR_USER}/quiz_gen/${QUIZ}/group_ref/${GROUP}.html"
-    # ensure_file GROUP_CONTENT_OUT_ABS="${FETCH_ROOT}/$GROUP_CONTENT_OUT" || { echo $?; exit 1;}
+    # GROUP_REF_OUT="${CUR_USER}/quiz_gen/${QUIZ}/group_ref/${GROUP}.html"
+    # ensure_file GROUP_REF_OUT_ABS="${FETCH_ROOT}/$GROUP_REF_OUT" || { echo $?; exit 1;}
 
-    # rsync -av "${GROUP_CONTENT_FILE}" "$GROUP_CONTENT_OUT_ABS"
+    # rsync -av "${GROUP_REF_FILE}" "$GROUP_REF_OUT_ABS"
 
 else
 

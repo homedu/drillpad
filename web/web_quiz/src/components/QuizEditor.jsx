@@ -38,8 +38,8 @@ export default function QuizEditor({ user, selectedQuiz }) {
         delete_question,
         fetch_prevnext_qid,
         make_quiz,
-        save_group_content,
-        fetch_group_content
+        save_group_ref,
+        fetch_group_ref
     } = useNatsFetch();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
@@ -438,7 +438,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
                     />
                     {/* {!!idxGrp && <label className={cn(tw.label)}> 组内序号: {idxGrp}</label>} */}
                     <button onClick={async () => {
-                        const content = await fetch_group_content(user, selectedQuiz, group)
+                        const content = await fetch_group_ref(user, selectedQuiz, group)
                         setGroupRef(content);
 
                         const dir_image = path.join(user, selectedQuiz, "GC", group, "image");
@@ -450,7 +450,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
                         });
                         if (result !== null) {
                             setGroupRef(result.html);
-                            await save_group_content(user, selectedQuiz, group, result.html);
+                            await save_group_ref(user, selectedQuiz, group, result.html);
                         }
                     }}
                         disabled={!selectedQuiz?.trim() || !group.trim()}

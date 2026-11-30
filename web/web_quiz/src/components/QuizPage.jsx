@@ -14,12 +14,12 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
     const { status, loading,
         fetch_quiz,
         count_qa,
-        fetch_group_content,
+        fetch_group_ref,
         list_group
     } = useNatsFetch();
 
     const [fileContent, setFileContent] = useState("");
-    const [mapGroupContent, setMapGroupContent] = useState(null);
+    const [mapGroupRef, setMapGroupRef] = useState(null);
     const [filter, setFilter] = useState({ evalMode: "", rating: 0 })
     const [quizKey, setQuizKey] = useState(0); // 用于彻底销毁并重新初始化 QuizViewer
 
@@ -49,9 +49,9 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
         }
         try {
             const groups = await list_group(user, selectedQuiz);
-            const groups_content = await fetch_group_content(user, selectedQuiz, groups[0], ...groups.slice(1));
+            const groups_content = await fetch_group_ref(user, selectedQuiz, groups[0], ...groups.slice(1));
             const m = arrToMap(groups_content, groups[0]);
-            setMapGroupContent(m);
+            setMapGroupRef(m);
 
             const text = await fetch_quiz(user, selectedQuiz, 1000);
             setFileContent(text);
@@ -159,7 +159,7 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                     user={user}
                     quiz={selectedQuiz}
                     quizFileContent={fileContent}
-                    mGroupContent={mapGroupContent}
+                    mGroupRef={mapGroupRef}
                     filter={filter}
                     onSubmit={handleSubmit}
                     onInvalidSubmit={handleInvalidSubmit}

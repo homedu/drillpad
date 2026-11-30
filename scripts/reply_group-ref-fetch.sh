@@ -44,8 +44,8 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
         exit 1
     }
 
-    ensure_file GROUP_CONTENT_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1;}
-    CONTENT=$(cat "${GROUP_CONTENT_FILE}")
+    ensure_file GROUP_REF_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1;}
+    CONTENT=$(cat "${GROUP_REF_FILE}")
 
     jq -n --arg s "success" --arg c "${CONTENT}" '{ status: $s, content: $c }'
 

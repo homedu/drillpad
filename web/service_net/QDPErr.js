@@ -102,18 +102,18 @@ export class QuizDeleteError extends Error {
     }
 }
 
-export class GroupContentSaveError extends Error {
+export class GroupRefSaveError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);
-        this.name = "GroupContentSaveError";
+        this.name = "GroupRefSaveError";
         this.stage = stage;
     }
 }
 
-export class GroupContentFetchError extends Error {
+export class GroupRefFetchError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);
-        this.name = "GroupContentFetchError";
+        this.name = "GroupRefFetchError";
         this.stage = stage;
     }
 }

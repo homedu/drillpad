@@ -53,8 +53,8 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
 
     # 逐个 group 读取内容,按传入顺序追加 {group: content}
     while IFS= read -r GROUP; do
-        ensure_file GROUP_CONTENT_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1; }
-        CONTENT=$(cat "${GROUP_CONTENT_FILE}")
+        ensure_file GROUP_REF_FILE="${DIR_USER}/quiz_bank/${QUIZ}/group_ref/${GROUP}.html" || { echo $?; exit 1; }
+        CONTENT=$(cat "${GROUP_REF_FILE}")
         RESULT=$(jq -c --arg g "${GROUP}" --arg c "${CONTENT}" '. + [{ ($g): $c }]' <<< "${RESULT}")
     done < <(jq -r '.[]' <<< "${GROUP_LIST}")
 

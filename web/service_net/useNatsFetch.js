@@ -444,7 +444,7 @@ export function useNatsFetch() {
         }
     }, []);
 
-    const fetch_group_content = useCallback(async (user, quiz, group, ...other_groups) => {
+    const fetch_group_ref = useCallback(async (user, quiz, group, ...other_groups) => {
         const topic = other_groups.length ? TOPIC.T_GROUPS_REF_FETCH : TOPIC.T_GROUP_REF_FETCH;
         const payload = other_groups.length ? {
             user,
@@ -466,7 +466,7 @@ export function useNatsFetch() {
             }
             return result.content; // both topics have .content
         } catch (err) {
-            throw new QDPErr.GroupContentFetchError(
+            throw new QDPErr.GroupRefFetchError(
                 `组内容获取失败: ${describeError(err)}`,
                 "request",
                 { cause: err }
@@ -529,7 +529,7 @@ export function useNatsFetch() {
         }
     }, []);
 
-    const save_group_content = useCallback(async (user, quiz, group, content) => {
+    const save_group_ref = useCallback(async (user, quiz, group, content) => {
         const payload = {
             user,
             quiz,
@@ -547,7 +547,7 @@ export function useNatsFetch() {
             }
             return result.path;
         } catch (err) {
-            throw new QDPErr.GroupContentSaveError(
+            throw new QDPErr.GroupRefSaveError(
                 `组内容上传失败: ${describeError(err)}`,
                 "request",
                 { cause: err }
@@ -598,8 +598,8 @@ export function useNatsFetch() {
         make_quiz,
         new_quiz,
         delete_quiz,
-        save_group_content,
-        fetch_group_content,
+        save_group_ref,
+        fetch_group_ref,
         list_group,
         fetch_question_note,
         save_question_note

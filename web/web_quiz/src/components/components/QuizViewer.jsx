@@ -24,7 +24,7 @@ const judge = (q, answer) => {
 };
 
 // 选择题渲染与交互组件
-export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent, filter = { evalMode: "", rating: 0 }, onSubmit, onInvalidSubmit, onNoQuestions, onQuestionsReady, onReset }) {
+export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, filter = { evalMode: "", rating: 0 }, onSubmit, onInvalidSubmit, onNoQuestions, onQuestionsReady, onReset }) {
     // userAnswers: { [questionId]: 由各题型自己定义形状的作答状态 }
     const [userAnswers, setUserAnswers] = useState({});
     const [submitted, setSubmitted] = useState(false);
@@ -81,7 +81,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
                     question,
                     type: qType,
                     group: qGroup,
-                    groupContent: mGroupContent.get(qGroup) ?? "",
+                    groupRef: mGroupRef.get(qGroup) ?? "",
                     options: opts,
                     correctAnswer: ansMap.get(qType),
                     humanReadableQuestion: `${question}` + (qEvalMode !== "SUB" ? `选项: ${opts.map((o) => `${o.label}. ${o.text}`).join("; ")}` : ``),
@@ -161,7 +161,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
     };
 
     const aiSubmittingRef = useRef(false);
-    const handleAI = async (key, type, group_content, eval_mode, answer_ref, event) => {
+    const handleAI = async (key, type, group_ref, eval_mode, answer_ref, event) => {
         console.log("question id:", key, "; question type", type);
 
         if (aiSubmittingRef.current) return;
@@ -174,7 +174,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
             const answered_sub = (userAnswers[key]?.map((a) => a.text.trim() ? a.text : "[NOT ANSWERED]"))?.join(" ;; ") ?? "[NOT ANSWERED]"
             const r = await showInputModal({
                 title: "编辑提示词",
-                defaultValue: getPrompt(quiz, type, question.humanReadableQuestion, group_content, eval_mode, answered_sub, answer_ref),
+                defaultValue: getPrompt(quiz, type, question.humanReadableQuestion, group_ref, eval_mode, answered_sub, answer_ref),
             });
             if (r !== null) {
                 // console.log(r);
@@ -378,7 +378,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
                                     <form
                                         ref={formAIRef}
                                         action="https://www.google.com/search" method="get" target="_blank" className={cn(tw.cardButton, "inline")}
-                                        onSubmit={(e) => handleAI(q.id, q.type, q.groupContent, q.evalMode === "SUB", q.answerRef, e)}
+                                        onSubmit={(e) => handleAI(q.id, q.type, q.groupRef, q.evalMode === "SUB", q.answerRef, e)}
                                     >
                                         <input type="hidden" name="q" ref={inputPromptRef} />
                                         <input type="hidden" name="udm" value="50" />
@@ -399,10 +399,10 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
                                     {q.group.trim() && (
                                         <span className="me-2" > {q.group} </span>
                                     )}
-                                    {q.groupContent.trim() && (
+                                    {q.groupRef.trim() && (
                                         <span
                                             className="me-3 text-sm text-zinc-500 cursor-pointer"
-                                            onClick={(e) => { showFloatingWindow(q.groupContent, { title: q.group }) }} >...
+                                            onClick={(e) => { showFloatingWindow(q.groupRef, { title: q.group }) }} >...
                                         </span>
                                     )}
                                     {/* 提示label 单选/多选/填空/作文 (主观题) */}
@@ -414,10 +414,10 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupContent,
                         </div>
 
                         {/* 题组内容 */}
-                        {/* {q.groupContent.trim() && (
+                        {/* {q.groupRef.trim() && (
                             <div
                                 className="border border-[#ccc] p-3 min-h-10"
-                                dangerouslySetInnerHTML={{ __html: q.groupContent }}
+                                dangerouslySetInnerHTML={{ __html: q.groupRef }}
                             />
                         )} */}
 
