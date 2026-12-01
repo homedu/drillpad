@@ -21,8 +21,6 @@ CHECK_USER="${NATS_REQUEST_BODY:-${*:-}}"
 trim_inplace CHECK_USER "/EDITOR"
 trim_inplace CHECK_USER "/editor"
 
-echo ${CHECK_USER} >> debug.txt
-
 ensure_dir DIR_USERS="../users"
 USER_LIST=$(find "${DIR_USERS}" -maxdepth 1 -mindepth 1 -type d -printf "%f\n" | LC_ALL=C sort 2>/dev/null) # %p: path; %f: filename
 

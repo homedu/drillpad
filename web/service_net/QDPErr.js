@@ -134,6 +134,14 @@ export class GroupRefFetchError extends Error {
     }
 }
 
+export class GroupRefDeleteError extends Error {
+    constructor(message, stage, options = {}) {
+        super(message, options);
+        this.name = "GroupRefDeleteError";
+        this.stage = stage;
+    }
+}
+
 export class GroupListError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);

@@ -42,7 +42,8 @@ export default function QuizEditor({ user, selectedQuiz }) {
         save_group_ref,
         fetch_group_ref,
         list_group,
-        list_group_ref
+        list_group_ref,
+        delete_group_ref,
     } = useNatsFetch();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
@@ -450,10 +451,11 @@ export default function QuizEditor({ user, selectedQuiz }) {
                         disabled={connError || loading || !selectedQuiz?.trim()}
                         className={cn(tw.input, "w-75 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
                     >
-                        <option value='' disabled hidden>选择题目组</option>
-                        {listGroup.map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
+                        <option value=''>选择题目组</option>
                         <hr />
-                        {listGroupRef.filter((gr) => !listGroup.includes(gr)).map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
+                        {listGroup.sort().map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
+                        <hr />
+                        {listGroupRef.filter((gr) => !listGroup.includes(gr)).sort().map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
                     </select>
 
                     {/* {!!idxGrp && <label className={cn(tw.label)}> 组内序号: {idxGrp}</label>} */}
@@ -498,6 +500,32 @@ export default function QuizEditor({ user, selectedQuiz }) {
                     >
                         {/* <PenIcon /> */}
                         编辑
+                    </button>
+
+                    <button
+                        onClick={
+                            async () => {
+                                if (await showConfirmModal({ title: "Deleting Group Reference ?", text: `${group}` })) {
+                                    if (listGroup.includes(group)) {
+                                        showAlert(`${group} 被引用中, 不能删除`, "warning")
+                                        return;
+                                    }
+                                    try {
+                                        await delete_group_ref(user, selectedQuiz, group);
+                                        setListGroupRef(listGroupRef.filter((gr) => gr !== group));
+                                        setGroup("");
+                                        setGroupRef("");
+                                        showAlert(`${group} 删除成功`, "success")
+                                    } catch (err) {
+                                        showAlert(`${group} 删除失败`, "error")
+                                    }
+                                }
+                            }
+                        }
+                        disabled={!selectedQuiz?.trim() || !group.trim()}
+                        className={cn(tw.button, tw.primaryButton, "bg-red-500", "disabled:opacity-50 disabled:cursor-not-allowed")}
+                    >
+                        删除
                     </button>
 
                     {/* test: show group ref content */}

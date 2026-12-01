@@ -20,6 +20,7 @@
     "T_QID_PREVNEXT": "qid-prevnext",
     "T_GROUP_REF_SAVE": "group-ref-save",
     "T_GROUP_REF_FETCH": "group-ref-fetch",
+    "T_GROUP_REF_DELETE": "group-ref-delete",
     "T_GROUPS_REF_FETCH": "groups-ref-fetch",
     "T_GROUP_REF_LIST": "group-ref-list",
     "T_GROUP_LIST": "group-list"

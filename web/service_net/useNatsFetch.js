@@ -467,7 +467,34 @@ export function useNatsFetch() {
             return result.content; // both topics have .content
         } catch (err) {
             throw new QDPErr.GroupRefFetchError(
-                `组内容获取失败: ${describeError(err)}`,
+                `组引用内容获取失败: ${describeError(err)}`,
+                "request",
+                { cause: err }
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const delete_group_ref = useCallback(async (user, quiz, group) => {
+        const payload = {
+            user,
+            quiz,
+            group
+        };
+        setLoading(true);
+        try {
+            const result = await reqNATS(TOPIC.T_GROUP_REF_DELETE, payload, { timeout: 10000 });
+            if (result === null || !result.status) {
+                throw new NatsResponseParseError(
+                    "响应中缺少 status 字段",
+                    JSON.stringify(result)
+                );
+            }
+            return result;
+        } catch (err) {
+            throw new QDPErr.GroupRefDeleteError(
+                `组引用内容删除失败: ${describeError(err)}`,
                 "request",
                 { cause: err }
             );
@@ -548,7 +575,7 @@ export function useNatsFetch() {
             return result.path;
         } catch (err) {
             throw new QDPErr.GroupRefSaveError(
-                `组内容上传失败: ${describeError(err)}`,
+                `组引用内容上传失败: ${describeError(err)}`,
                 "request",
                 { cause: err }
             );
@@ -628,6 +655,7 @@ export function useNatsFetch() {
         fetch_group_ref,
         list_group,
         list_group_ref,
+        delete_group_ref,
         fetch_question_note,
         save_question_note
         // TODO: fetch_question_prompt

@@ -28,7 +28,7 @@ clear() {
 
 fetch_u_c $1
 if [[ $? != 0 ]]; then
-    echo "部署失败"
+    echo "获取失败"
     exit 0
 fi
 

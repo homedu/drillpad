@@ -28,6 +28,12 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     CUR_USER=$(jq -r '.user // ""' <<< "${PARAM}")
     QUIZ=$(jq -r '.quiz // ""' <<< "${PARAM}")
     GRP_COL_NO=$(jq -r '.group_col_no // "3"' <<< "${PARAM}") # 'GROUP' COLUMN NO is 3
+
+    [[ -z "${QUIZ}"  ]] && {
+        jq -n --arg s "success" --argjson values '[]' --arg info "" '{ status: $s, groups: $values, info: $info }'
+        exit 0
+    }
+
     ensure_file QUIZ_FILE="../users/${CUR_USER}/quiz_bank/${QUIZ}.tsv"
 
     INFO=""
