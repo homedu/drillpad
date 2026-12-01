@@ -583,6 +583,32 @@ export function useNatsFetch() {
         }
     }, [])
 
+    const list_group_ref = useCallback(async (user, quiz) => {
+        const payload = {
+            user,
+            quiz
+        }
+        setLoading(true);
+        try {
+            const result = await reqNATS(TOPIC.T_GROUP_REF_LIST, payload, { timeout: 10000 });
+            if (!Array.isArray(result)) {
+                throw new NatsResponseParseError(
+                    "应返回数组",
+                    JSON.stringify(result)
+                );
+            }
+            return result;
+        } catch (err) {
+            throw new QDPErr.GroupRefListError(
+                `获取组引用列表失败: ${describeError(err)}`,
+                "request",
+                { cause: err }
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, [])
+
     return {
         status, loading, connError,
         check_user,
@@ -601,8 +627,11 @@ export function useNatsFetch() {
         save_group_ref,
         fetch_group_ref,
         list_group,
+        list_group_ref,
         fetch_question_note,
         save_question_note
+        // TODO: fetch_question_prompt
+        // TODO: save_question_prompt
     };
 }
 

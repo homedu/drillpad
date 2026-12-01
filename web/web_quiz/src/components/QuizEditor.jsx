@@ -4,6 +4,7 @@ import { cn, joinUrl } from "../../../utils/utils.js"
 import "../../../utils/util_str.js";
 import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorModal.jsx";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
+import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import RichTextEditor from "../utils/RichTextEditor.jsx";
 import { styles as tw } from "./styles_e.js";
 import { PenIcon, ArrowIcon } from "./icons_e.js";
@@ -39,7 +40,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
         fetch_prevnext_qid,
         make_quiz,
         save_group_ref,
-        fetch_group_ref
+        fetch_group_ref,
+        list_group,
+        list_group_ref
     } = useNatsFetch();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
@@ -52,6 +55,8 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [group, setGroup] = useState("");
     const [idxGrp, setIdxGrp] = useState("");
     const [groupRef, setGroupRef] = useState("");
+    const [listGroup, setListGroup] = useState([]);
+    const [listGroupRef, setListGroupRef] = useState([]);
     const [question, setQuestion] = useState("");
     const [questionFieldType, setQuestionFieldType] = useState("TXT"); // "TXT" or "BIN"
     const [evalMode, setEvalMode] = useState("OBJ"); // "SUB", "OBJ"
@@ -255,6 +260,8 @@ export default function QuizEditor({ user, selectedQuiz }) {
     useEffect(() => {
         (async () => {
             setQuestionCount(await count_qa(user, selectedQuiz, "question_count"))
+            setListGroup(await list_group(user, selectedQuiz))
+            setListGroupRef(await list_group_ref(user, selectedQuiz))
             resetForm()
         })();
     }, [selectedQuiz]);
@@ -287,6 +294,16 @@ export default function QuizEditor({ user, selectedQuiz }) {
         }
         if (QType.OPT) {
             setEvalMode("OBJ"); // 选择题只能是客观题
+            setFillCount(0);    // 选择题的填空数量为 0
+        }
+
+        if (QType.FI) {
+            const matches = question.match(/_{4,}/g);
+            const n = matches ? matches.length : 0;
+            setFillCount(n);
+        }
+        if (QType.WR) {
+            setFillCount(1);    // 作文题的填空数量为1
         }
     }, [QType]);
 
@@ -427,16 +444,39 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
                 <div className="shrink-0 flex items-center gap-3 mt-5">
                     <label className={cn(tw.label, "font-bold")}>类组</label>
-                    <input
-                        type="text"
+                    <select
                         value={group}
-                        className={cn(tw.input, "disabled:opacity-50 disabled:cursor-not-allowed")}
-                        disabled={!selectedQuiz?.trim()}
-                        onChange={(e) => setGroup(e.target.value.replace(/[\s-]+/g, '-'))}
-                        onBlur={(e) => setGroup(e.target.value.replace(/^-+|-+$/g, ''))}
-                        placeholder="题目组类"
-                    />
+                        onChange={(e) => { setGroup(e.target.value) }}
+                        disabled={connError || loading || !selectedQuiz?.trim()}
+                        className={cn(tw.input, "w-75 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
+                    >
+                        <option value='' disabled hidden>选择题目组</option>
+                        {listGroup.map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
+                        <hr />
+                        {listGroupRef.filter((gr) => !listGroup.includes(gr)).map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
+                    </select>
+
                     {/* {!!idxGrp && <label className={cn(tw.label)}> 组内序号: {idxGrp}</label>} */}
+
+                    <button
+                        disabled={!selectedQuiz?.trim()}
+                        className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
+                        onClick={async () => {
+                            let grp = await showSimpleInputModal({ title: "新建题目组", label: "" });
+                            if (!grp) return
+                            // console.log(grp)
+                            grp = grp.replace(/[\s-]+/g, '-');
+                            if (listGroup.includes(grp) || listGroupRef.includes(grp)) {
+                                showAlert(`${grp} exists already`, "warning")
+                                return;
+                            }
+                            setGroup(grp);
+                            setListGroup([grp, ...listGroup]);
+                        }}
+                    >
+                        新建
+                    </button>
+
                     <button onClick={async () => {
                         const content = await fetch_group_ref(user, selectedQuiz, group)
                         setGroupRef(content);
@@ -454,9 +494,10 @@ export default function QuizEditor({ user, selectedQuiz }) {
                         }
                     }}
                         disabled={!selectedQuiz?.trim() || !group.trim()}
-                        className={cn(tw.button, tw.primaryButton, "bg-blue-500 w-11 disabled:opacity-50 disabled:cursor-not-allowed")}
+                        className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
                     >
-                        <PenIcon />
+                        {/* <PenIcon /> */}
+                        编辑
                     </button>
 
                     {/* test: show group ref content */}

@@ -62,6 +62,22 @@ export class QuestionNoteSaveError extends Error {
     }
 }
 
+export class QuestionPromptFetchError extends Error {
+    constructor(message, stage, options = {}) {
+        super(message, options);
+        this.name = "QuestionPromptFetchError";
+        this.stage = stage;
+    }
+}
+
+export class QuestionPromptSaveError extends Error {
+    constructor(message, stage, options = {}) {
+        super(message, options);
+        this.name = "QuestionPromptSaveError";
+        this.stage = stage;
+    }
+}
+
 export class QuestionDeleteError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);
@@ -122,6 +138,14 @@ export class GroupListError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);
         this.name = "GroupListError";
+        this.stage = stage;
+    }
+}
+
+export class GroupRefListError extends Error {
+    constructor(message, stage, options = {}) {
+        super(message, options);
+        this.name = "GroupRefListError";
         this.stage = stage;
     }
 }

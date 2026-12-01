@@ -28,6 +28,9 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     # CUR_USER should be extract from token
     CUR_USER=$(jq -r '.user // ""' <<< "${PARAM}")
     QUIZ=$(jq -r '.quiz // ""' <<< "${PARAM}")
+
+    [[ -z "${QUIZ}" ]] && { jq -n '[]'; exit 0; }
+
     ensure_dir DIR_GROUP_REF="../users/${CUR_USER}/quiz_bank/${QUIZ}/group_ref/"
 
     GROUP_REF_LIST=$(find "${DIR_GROUP_REF}" -type f -iname "*.html" -printf "%p\n" | LC_ALL=C sort 2>/dev/null) # %p: path; %f: filename
