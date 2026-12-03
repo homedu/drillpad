@@ -26,6 +26,7 @@ export default function Sidebar({
     selectedId: selectedIdProp,
     onSelect,
     defaultExpandedIds = [],
+    //
     open: openProp,
     onOpenChange,
     defaultOpen = true,
@@ -35,9 +36,9 @@ export default function Sidebar({
     disablePanel = false,
     //
     user = "",
-    slotBtn_NewQuiz = null,
-    slotBtn_DelQuiz = null,
-    slotBadge_UserCtx = null,
+    SlotBtnNewQuiz = null,
+    SlotBtnDelQuiz = null,
+    SlotCtxUserBadge = null,
 }) {
     /* ---------- 显示 / 隐藏 ---------- */
     const [openState, setOpenState] = useState(defaultOpen);
@@ -132,7 +133,7 @@ export default function Sidebar({
                     <div className="flex h-12 shrink-0 items-center justify-between px-3">
                         <div className="flex items-center gap-2.5 py-1.5 min-w-0">
                             {/* 左侧首字母圆形微章 */}
-                            <span>{slotBadge_UserCtx}</span>
+                            <span>{SlotCtxUserBadge}</span>
                             {/* 右侧用户名 */}
                             <span className="font-mono text-xs font-semibold text-zinc-700 tracking-wider uppercase truncate">
                                 {user}
@@ -155,8 +156,8 @@ export default function Sidebar({
                             {title}
                         </span>
                         <div className="ml-auto" >
-                            <span>{slotBtn_NewQuiz}</span>
-                            <span>{slotBtn_DelQuiz}</span>
+                            <span>{SlotBtnNewQuiz}</span>
+                            <span>{SlotBtnDelQuiz}</span>
                         </div>
                     </div>
                     <nav className="flex-1 overflow-y-auto px-2 pb-4">

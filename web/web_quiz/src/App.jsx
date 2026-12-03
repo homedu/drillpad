@@ -7,7 +7,8 @@ import { showSimpleInputModal } from "./utils/ShowSimpleInputModal.jsx";
 import { useNatsFetch } from "../../service_net/useNatsFetch.js";
 import { showConfirmModal } from "./utils/ShowConfirmModal.jsx";
 import { ContextMenu } from "./utils/ContextMenu.jsx";
-import Sidebar from "./components/Sidebar";
+import SidebarLite from "./components/SidebarLite";
+import AccordionSidebar from "./components/AccordionSidebar";
 import QuizPage from './components/QuizPage';
 import QuizEditor from "./components/QuizEditor";
 
@@ -41,6 +42,28 @@ import QuizEditor from "./components/QuizEditor";
 //         label: "更新日志"
 //     }, // 顶层叶节点也可以
 // ];
+
+// 通用的"下一级选择列表"。项目里换成需要的组件
+function ItemList({ items, selected, onPick }) {
+    return (
+        <ul className="m-0 list-none p-0">
+            {items.map((it) => (
+                <li key={it} className="m-0 p-0">
+                    <button
+                        type="button"
+                        onClick={() => onPick(it)}
+                        className={`m-0 box-border block h-6 w-full cursor-pointer appearance-none truncate border-0 pl-8 pr-2 text-left text-[13px] leading-6 focus:outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[#007fd4] ${selected === it
+                            ? "bg-[#094771] text-white"
+                            : "bg-transparent text-[#cccccc] hover:bg-[#2a2d2e]"
+                            }`}
+                    >
+                        {it}
+                    </button>
+                </li>
+            ))}
+        </ul>
+    );
+}
 
 export default function App() {
     const location = useLocation();
@@ -88,54 +111,43 @@ export default function App() {
         setQuizTree(buildTree(quizList))
     }, [quizList])
 
-    function SlotNewQuiz() {
-        return (<button
-            type="button"
-            title="新建题库"
-            className="rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 
-                                       focus-visible:outline focus-visible:outline-blue-500 
-                                       cursor-pointer disabled:cursor-not-allowed"
-            onClick={async () => {
-                let qz = await showSimpleInputModal({ title: "新建题库名", label: "" });
-                if (!qz) return
-                // console.log(qz)
-                qz = qz.replace(/[\s-]+/g, '-');
-                await new_quiz(user, qz)
-                setQuiz(qz);
-                setQuizList(await list_quiz(user))
-            }}
-        >
-            <NewQuizIcon />
-        </button>)
-    }
-
-    function SlotDelQuiz({ quiz = "" }) {
-        return (<button
-            type="button"
-            title="删除题库"
-            disabled={!quiz || quiz.length === 0}
-            className="rounded p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-900 
-                                       focus-visible:outline focus-visible:outline-blue-500 
-                                       cursor-pointer disabled:cursor-not-allowed"
-            onClick={async () => {
-                if (quiz == null || quiz?.length === 0) return
-                if (await showConfirmModal({ title: "Deleting Quiz ?", text: `${quiz}` })) {
-                    const c = await count_qa(user, quiz, "question_count")
-                    if (c > 0) {
-                        showAlert('非空题库不可删除', 'warning')
-                        return
+    function SlotCtxQuizLeaf({ quiz }) {
+        const [menu, setMenu] = useState(null); // { x, y } | null
+        const handleClick = (e) => {
+            e.stopPropagation(); // 阻止事件冒泡到父元素，避免触发折叠/展开
+            if (menu) return setMenu(null);
+            const r = e.currentTarget.getBoundingClientRect();
+            setMenu({ x: r.left, y: r.bottom + 4 });
+        };
+        const items = [
+            {
+                label: 'Delete Quiz',
+                onClick: async () => {
+                    if (quiz == null || quiz?.length === 0) return
+                    if (await showConfirmModal({ title: "Deleting Quiz ?", text: `${quiz}` })) {
+                        const c = await count_qa(user, quiz, "question_count")
+                        if (c > 0) {
+                            showAlert('非空题库不可删除', 'warning')
+                            return
+                        }
+                        await delete_quiz(user, quiz);
+                        setQuiz(null);
+                        setQuizList(await list_quiz(user));
                     }
-                    await delete_quiz(user, quiz);
-                    setQuiz(null);
-                    setQuizList(await list_quiz(user));
                 }
-            }}
-        >
-            <DelQuizIcon />
-        </button>)
+            },
+        ];
+        return (
+            <div
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
+                onClick={handleClick}>
+                ...
+                {menu && (<ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />)}
+            </div>
+        );
     }
 
-    function SlotUserBadge({ user = "" }) {
+    function SlotCtxUserBadge({ user = "" }) {
         const [menu, setMenu] = useState(null); // { x, y } | null
         const handleClick = (e) => {
             // 再次点击按钮时：mousedown 已先关闭菜单，这里避免立刻重新打开
@@ -173,24 +185,130 @@ export default function App() {
         );
     }
 
+    function SlotCtxSecQuiz() {
+        const [menu, setMenu] = useState(null); // { x, y } | null
+        const handleClick = (e) => {
+            e.stopPropagation(); // 阻止事件冒泡到父元素，避免触发折叠/展开
+            if (menu) return setMenu(null);
+            const r = e.currentTarget.getBoundingClientRect();
+            setMenu({ x: r.left, y: r.bottom + 4 });
+        };
+        const items = [
+            {
+                label: 'New Quiz',
+                onClick: async () => {
+                    let qz = await showSimpleInputModal({ title: "新建题库名", label: "" });
+                    if (!qz) return
+                    // console.log(qz)
+                    qz = qz.replace(/[\s-]+/g, '-');
+                    await new_quiz(user, qz)
+                    setQuiz(qz);
+                    setQuizList(await list_quiz(user))
+                }
+            },
+        ];
+        return (
+            <div
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
+                onClick={handleClick}>
+                ...
+                {menu && (<ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />)}
+            </div>
+        );
+    }
+
+    function SlotCtxSecNote() {
+        const [menu, setMenu] = useState(null); // { x, y } | null
+        const handleClick = (e) => {
+            e.stopPropagation(); // 阻止事件冒泡到父元素，避免触发折叠/展开
+            if (menu) return setMenu(null);
+            const r = e.currentTarget.getBoundingClientRect();
+            setMenu({ x: r.left, y: r.bottom + 4 });
+        };
+        const items = [
+            {
+                label: 'Note Action',
+                onClick: async () => {
+
+                }
+            },
+        ];
+        return (
+            <div
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
+                onClick={handleClick}>
+                ...
+                {menu && (<ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />)}
+            </div>
+        );
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////
+
+    const [picked, setPicked] = useState(null); // 例：{ section: "quizzes", item: "项目 A" }
+    const pick = (section) => (item) => setPicked({ section, item });
+    const sel = (section) => (picked?.section === section ? picked.item : null);
+
+    const sections = [
+        {
+            id: "quiz",
+            title: "题库",
+            content: (
+                <SidebarLite
+                    title="题库"
+                    data={quizTree}
+                    defaultExpandedIds={["components"]}
+                    selectedId={quiz?.id}
+                    onSelect={(node) => setQuiz(node)} // 在这里接路由，如 navigate(node.path)
+                    // 
+                    renderCtxQuizLeaf={mode === "EDITOR" ? (props) => <SlotCtxQuizLeaf {...props} /> : null}
+                />
+            ),
+        },
+        {
+            id: "note",
+            title: "笔记 - 不可用",
+            content: (
+                <ItemList items={["项目 A", "项目 B", "项目 C"]} selected={sel("notes")} onPick={pick("notes")} />
+            ),
+        },
+        {
+            id: "file",
+            title: "文件 - 不可用",
+            content: (
+                <ItemList
+                    items={Array.from({ length: 10 }, (_, i) => `文件 ${i + 1}.txt`)} // 内容多时面板内部自动滚动
+                    selected={sel("files")}
+                    onPick={pick("files")}
+                />
+            ),
+        },
+        {
+            id: "setting",
+            title: "设置 - 不可用",
+            content: (
+                <ItemList items={["外观", "快捷键", "账号"]} selected={sel("settings")} onPick={pick("settings")} />
+            ),
+        },
+    ];
+
+    ////////////////////////////////////////////////////////////////////////////////
+
     return (
         <>
             <AlertBanner alert={alertState} onClose={hideAlert} />
 
             {/* 关键布局：父容器 flex + 固定高度，右侧内容 flex-1 + min-w-0 */}
             <div className="flex h-screen w-screen overflow-hidden">
-                <Sidebar
-                    title="题库"
-                    data={quizTree}
-                    defaultExpandedIds={["components"]}
-                    open={sidebarOpen}
-                    selectedId={quiz?.id}
-                    onSelect={(node) => setQuiz(node)} // 在这里接路由，如 navigate(node.path)
-                    disablePanel={sidebarDisable}
+                <AccordionSidebar
+                    title="导航"
+                    sections={sections}
+                    defaultActiveId="quiz"
+                    // 想知道当前展开了哪个分区：onActiveChange={(id) => ...}
                     user={user}
-                    slotBtn_NewQuiz={mode === "EDITOR" ? <SlotNewQuiz /> : null}
-                    slotBtn_DelQuiz={mode === "EDITOR" ? <SlotDelQuiz quiz={quiz?.id} /> : null}
-                    slotBadge_UserCtx={< SlotUserBadge user={user} />}
+                    SlotCtxUserBadge={< SlotCtxUserBadge user={user} />}
+                    SlotCtxSecQuiz={mode === "EDITOR" ? <SlotCtxSecQuiz /> : null}
+                    SlotCtxSecNote={mode === "EDITOR" ? <SlotCtxSecNote /> : null}
                 />
                 <main className="min-w-0 flex-1 overflow-auto pt-6 pr-6">
                     {
