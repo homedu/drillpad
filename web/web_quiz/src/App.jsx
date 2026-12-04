@@ -124,7 +124,7 @@ export default function App() {
                 label: 'Delete Quiz',
                 onClick: async () => {
                     if (quiz == null || quiz?.length === 0) return
-                    if (await showConfirmModal({ title: "Deleting Quiz ?", text: `${quiz}` })) {
+                    if (await showConfirmModal({ title: "Deleting Quiz?", text: `${quiz}` })) {
                         const c = await count_qa(user, quiz, "question_count")
                         if (c > 0) {
                             showAlert('非空题库不可删除', 'warning')
@@ -185,7 +185,7 @@ export default function App() {
         );
     }
 
-    function SlotCtxSecQuiz() {
+    function SlotCtxSection({ sectionId }) {
         const [menu, setMenu] = useState(null); // { x, y } | null
         const handleClick = (e) => {
             e.stopPropagation(); // 阻止事件冒泡到父元素，避免触发折叠/展开
@@ -193,46 +193,38 @@ export default function App() {
             const r = e.currentTarget.getBoundingClientRect();
             setMenu({ x: r.left, y: r.bottom + 4 });
         };
-        const items = [
-            {
-                label: 'New Quiz',
-                onClick: async () => {
-                    let qz = await showSimpleInputModal({ title: "新建题库名", label: "" });
-                    if (!qz) return
-                    // console.log(qz)
-                    qz = qz.replace(/[\s-]+/g, '-');
-                    await new_quiz(user, qz)
-                    setQuiz(qz);
-                    setQuizList(await list_quiz(user))
-                }
-            },
-        ];
-        return (
-            <div
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
-                onClick={handleClick}>
-                ...
-                {menu && (<ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />)}
-            </div>
-        );
-    }
 
-    function SlotCtxSecNote() {
-        const [menu, setMenu] = useState(null); // { x, y } | null
-        const handleClick = (e) => {
-            e.stopPropagation(); // 阻止事件冒泡到父元素，避免触发折叠/展开
-            if (menu) return setMenu(null);
-            const r = e.currentTarget.getBoundingClientRect();
-            setMenu({ x: r.left, y: r.bottom + 4 });
-        };
-        const items = [
-            {
-                label: 'Note Action',
-                onClick: async () => {
+        let items = [];
+        switch (sectionId) {
+            case "quiz":
+                items = [
+                    {
+                        label: 'New Quiz',
+                        onClick: async () => {
+                            let qz = await showSimpleInputModal({ title: "新建题库名", label: "" });
+                            if (!qz) return
+                            // console.log(qz)
+                            qz = qz.replace(/[\s-]+/g, '-');
+                            await new_quiz(user, qz)
+                            setQuiz(qz);
+                            setQuizList(await list_quiz(user))
+                        }
+                    },
+                ];
+                break;
 
-                }
-            },
-        ];
+            case "note":
+                items = [
+                    {
+                        label: 'Note Action',
+                        onClick: async () => {
+                            showAlert('Note Action Clicked', 'success')
+                        }
+                    },
+                ];
+                break;
+        }
+
         return (
             <div
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
@@ -304,11 +296,13 @@ export default function App() {
                     title="导航"
                     sections={sections}
                     defaultActiveId="quiz"
+                    open={sidebarOpen} // 控制展开状态
+                    disablePanel={sidebarDisable} // 禁用展开按钮(外观)
                     // 想知道当前展开了哪个分区：onActiveChange={(id) => ...}
                     user={user}
                     SlotCtxUserBadge={< SlotCtxUserBadge user={user} />}
-                    SlotCtxSecQuiz={mode === "EDITOR" ? <SlotCtxSecQuiz /> : null}
-                    SlotCtxSecNote={mode === "EDITOR" ? <SlotCtxSecNote /> : null}
+                    SlotCtxSecQuiz={mode === "EDITOR" ? <SlotCtxSection sectionId="quiz" /> : null}
+                    SlotCtxSecNote={mode === "EDITOR" ? <SlotCtxSection sectionId="note" /> : null}
                 />
                 <main className="min-w-0 flex-1 overflow-auto pt-6 pr-6">
                     {

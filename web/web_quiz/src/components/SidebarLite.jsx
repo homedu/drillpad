@@ -108,7 +108,7 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
                     <span className="truncate">{node.label}</span>
                 </div>
 
-                {!isBranch && renderCtxQuizLeaf({ quiz: node.label })}
+                {!isBranch && renderCtxQuizLeaf?.({ quiz: node.id })}
 
             </button>
 

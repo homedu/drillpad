@@ -35,6 +35,7 @@ export default function AccordionSidebar({
     minWidth = 180,
     maxWidth = 480,
     //
+    disablePanel = false, // 禁用展开按钮
     user = "",
     SlotCtxUserBadge = null,
     SlotCtxSecQuiz = null,
@@ -228,10 +229,12 @@ export default function AccordionSidebar({
             {!open && (
                 <button
                     type="button"
+                    disabled={disablePanel}
                     onClick={() => setOpen(true)}
                     title="展开侧边栏 (Ctrl+B)"
                     aria-label="展开侧边栏"
-                    className="absolute left-2 top-2 z-20 m-0 flex cursor-pointer appearance-none items-center justify-center rounded border-0 bg-[#333333] p-1.5 text-[#cccccc] hover:bg-[#3c3c3c] focus-visible:outline focus-visible:outline-[#007fd4]"
+                    className="absolute left-2 top-2 z-20 m-0 flex cursor-pointer disabled:cursor-not-allowed appearance-none items-center justify-center
+                             rounded border-0 bg-[#333333] p-1.5 text-[#cccccc] hover:bg-[#3c3c3c] focus-visible:outline focus-visible:outline-[#007fd4]"
                 >
                     <PanelIcon />
                 </button>
