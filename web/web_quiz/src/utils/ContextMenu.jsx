@@ -1,10 +1,16 @@
 import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 
-/** 上下文菜单：受控组件，由父组件传入坐标 */
+/** 上下文菜单：受控组件，由父组件传入坐标
+ *  items: [{ label, onClick, icon?, danger?, divider? }]
+ *  icon: 任意 React 节点，通常是 <svg>
+ */
 export function ContextMenu({ x, y, items, onClose }) {
     const ref = useRef(null);
     const [pos, setPos] = useState({ left: x, top: y });
+
+    // 只要有一项带图标，就给所有项预留图标位，保证文字对齐
+    const hasIcon = items.some((item) => !item.divider && item.icon);
 
     // 渲染后测量尺寸，防止超出视口
     useLayoutEffect(() => {
@@ -49,12 +55,21 @@ export function ContextMenu({ x, y, items, onClose }) {
                             item.onClick();
                             onClose();
                         }}
-                        className={`block w-full px-4 py-2 text-left cursor-pointer ${item.danger
+                        className={`flex w-full items-center gap-2.5 px-4 py-2 text-left cursor-pointer ${item.danger
                             ? 'text-red-600 hover:bg-red-50'
                             : 'text-gray-700 hover:bg-gray-100'
                             }`}
                     >
-                        {item.label}
+                        {/* 图标位：固定 16×16，svg 自动撑满 */}
+                        {hasIcon && (
+                            <span
+                                aria-hidden
+                                className="flex h-4 w-4 shrink-0 items-center justify-center [&>svg]:h-full [&>svg]:w-full"
+                            >
+                                {item.icon}
+                            </span>
+                        )}
+                        <span className="truncate">{item.label}</span>
                     </button>
                 )
             )}

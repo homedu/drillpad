@@ -1,5 +1,5 @@
 /**
- * FloatingWindow.jsx —— 置顶、非模态、可拖动、可缩放的文本浮窗
+ * FloatingWindow.jsx —— 置顶、可拖动、可缩放的文本浮窗（支持模态 / 非模态）
  *
  * 依赖：仅 react / react-dom（React 18+）。无外部 CSS，全部使用内联样式，拷贝即用。
  *
@@ -8,7 +8,7 @@
  *
  *   const win = showFloatingWindow("要显示的文本", { title: "提示" });
  *   win.update("新的文本");   // 可选：更新内容
- *   win.close();              // 可选：代码关闭（用户只能点右上角 × 关闭）
+ *   win.close();             // 可选：代码关闭（用户只能点右上角 × 关闭）
  *
  * 可选参数 options：
  *   title   标题栏文字（默认 ""）
@@ -16,6 +16,7 @@
  *   height  初始高度（默认 300）
  *   onClose 窗口关闭后的回调
  *   fontSize 初始字号 "small" | "medium"(默认) | "large" | "extra"；窗口底部工具栏可随时切换
+ *   modal   是否模态（默认 false）。true 时显示半透明遮罩，窗口下方的页面完全无法操作
  *   format  "auto"(默认，自动识别) | "html" | "text"
  *           auto：字符串中含有有效 HTML 标签则按 HTML 渲染，否则按纯文本显示
  *
@@ -23,6 +24,8 @@
  * 影响它；并且会先做一次轻量安全过滤（移除 script/iframe/事件属性/javascript: 链接等）。
  *
  * 也可以直接把 FloatingWindow 当普通组件使用（默认导出）。
+ * 注意：直接当组件使用时，modal 只有遮罩生效（挡住鼠标和触摸）；
+ * 键盘/滚动锁定只在 showFloatingWindow 中生效。
  */
 import React, {
     useCallback,
@@ -48,6 +51,7 @@ const FONT_LEVELS = [
 const mFontSize = new Map([["S", 12], ["M", 13], ["L", 14], ["X", 15]]);
 const EDGE = 6;
 const CORNER = 14;
+const MASK_COLOR = "rgba(0,0,0,.35)"; // 模态遮罩颜色，想更淡/更深改这里；设为 "transparent" 则无遮罩但仍屏蔽操作
 
 // 各窗口共用的层级计数器，点击窗口时将其提到所有浮窗之上
 let zCounter = 2147483000;
@@ -130,6 +134,7 @@ export function FloatingWindow({
     title = "",
     width = 420,
     height = 300,
+    modal = false, // 是否模态
     onClose,
     onFocus,
 }) {
@@ -219,181 +224,202 @@ export function FloatingWindow({
     }
 
     return (
-        <div
-            onPointerDown={() => onFocus && onFocus()}
-            role="dialog"
-            aria-modal="false"
-            aria-label={title || "浮动窗口"}
-            style={{
-                position: "fixed",
-                left: rect.x,
-                top: rect.y,
-                width: rect.w,
-                height: rect.h,
-                boxSizing: "border-box",
-                display: "flex",
-                flexDirection: "column",
-                background: "#ffffff",
-                color: "#1f2328",
-                border: "1px solid #c9ced6",
-                borderRadius: 8,
-                boxShadow: "0 10px 30px rgba(0,0,0,.25)",
-                font: "14px/1.6 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif",
-                pointerEvents: "auto", // 容器本身不拦截事件，只有窗口自己响应
-                overflow: "hidden",
-            }}
-        >
-            {/* 标题栏：拖动手柄 */}
-            <div
-                onPointerDown={(e) => begin(e, "drag")}
-                onPointerMove={move}
-                onPointerUp={end}
-                onPointerCancel={end}
-                style={{
-                    flex: "0 0 auto",
-                    height: HEADER_H,
-                    boxSizing: "border-box",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    padding: "0 6px 0 12px",
-                    background: "#f3f5f8",
-                    borderBottom: "1px solid #dde1e7",
-                    cursor: "move",
-                    userSelect: "none",
-                    touchAction: "none",
-                }}
-            >
-                <span
-                    style={{
-                        fontWeight: 600,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                    }}
-                >
-                    {title}
-                </span>
-                <button
-                    type="button"
-                    aria-label="关闭"
-                    title="关闭"
-                    onPointerDown={(e) => e.stopPropagation()} // 点关闭按钮不触发拖动
-                    onClick={() => onClose && onClose()}
-                    style={{
-                        flex: "0 0 auto",
-                        width: 26,
-                        height: 26,
-                        padding: 0,
-                        border: "none",
-                        borderRadius: 4,
-                        background: "transparent",
-                        color: "#57606a",
-                        fontSize: 18,
-                        lineHeight: "26px",
-                        cursor: "pointer",
-                    }}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "#e5484d";
-                        e.currentTarget.style.color = "#fff";
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "transparent";
-                        e.currentTarget.style.color = "#57606a";
-                    }}
-                >
-                    ×
-                </button>
-            </div>
-
-            {/* 内容区：内容超出才出现滚动条，放大到能容纳时自动消失 */}
-            <div
-                style={{
-                    flex: "1 1 auto",
-                    minHeight: 0,
-                    overflow: "auto",
-                    padding: "10px 14px",
-                    ...(isHtml
-                        ? {}
-                        : {
-                            fontSize: fontLevel.px,
-                            whiteSpace: "pre-wrap",
-                            wordBreak: "break-word",
-                            overflowWrap: "anywhere",
-                        }),
-                }}
-            >
-                {isHtml ? <ShadowHtml html={htmlContent} zoom={fontLevel.zoom} /> : text}
-            </div>
-
-            {/* 底部工具栏：字号切换（小 / 中 / 大） */}
-            <div
-                style={{
-                    flex: "0 0 auto",
-                    height: FOOTER_H,
-                    boxSizing: "border-box",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "flex-end",
-                    gap: 4,
-                    padding: "0 18px 0 12px", // 右侧留白，避免与右下角缩放手柄重叠
-                    background: "#f3f5f8",
-                    borderTop: "1px solid #dde1e7",
-                    userSelect: "none",
-                }}
-            >
-                {FONT_LEVELS.map((l) => {
-                    const active = l.key === level;
-                    return (
-                        <button
-                            key={l.key}
-                            type="button"
-                            title={l.label + "字体"}
-                            aria-pressed={active}
-                            onClick={() => setLevel(l.key)}
-                            style={{
-                                minWidth: 28,
-                                height: 24,
-                                padding: "0 8px",
-                                border: "1px solid " + (active ? "#2f6fed" : "#c9ced6"),
-                                borderRadius: 4,
-                                background: active ? "#2f6fed" : "#fff",
-                                color: active ? "#fff" : "#1f2328",
-                                fontSize: mFontSize.get(l.label),
-                                lineHeight: "22px",
-                                cursor: "pointer",
-                            }}
-                        >
-                            {l.label}
-                        </button>
-                    );
-                })}
-            </div>
-
-            {/* 缩放手柄（四边 + 四角） */}
-            {RESIZE_HANDLES.map((h) => (
+        <>
+            {/* 模态遮罩：在 DOM 中排在窗口前面，所以窗口盖在它上面 */}
+            {modal && (
                 <div
-                    key={h.dir}
-                    onPointerDown={(e) => begin(e, "resize", h.dir)}
+                    aria-hidden
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onContextMenu={(e) => e.preventDefault()}
+                    style={{
+                        position: "fixed",
+                        left: 0,
+                        top: 0,
+                        width: "100vw",
+                        height: "100vh",
+                        background: MASK_COLOR,
+                        pointerEvents: "auto",
+                        touchAction: "none",
+                    }}
+                />
+            )}
+
+            <div
+                onPointerDown={() => onFocus && onFocus()}
+                role="dialog"
+                aria-modal={modal ? "true" : "false"}
+                aria-label={title || "浮动窗口"}
+                style={{
+                    position: "fixed",
+                    left: rect.x,
+                    top: rect.y,
+                    width: rect.w,
+                    height: rect.h,
+                    boxSizing: "border-box",
+                    display: "flex",
+                    flexDirection: "column",
+                    background: "#ffffff",
+                    color: "#1f2328",
+                    border: "1px solid #c9ced6",
+                    borderRadius: 8,
+                    boxShadow: "0 10px 30px rgba(0,0,0,.25)",
+                    font: "14px/1.6 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+                    pointerEvents: "auto", // 容器本身不拦截事件，只有窗口自己响应
+                    overflow: "hidden",
+                }}
+            >
+                {/* 标题栏：拖动手柄 */}
+                <div
+                    onPointerDown={(e) => begin(e, "drag")}
                     onPointerMove={move}
                     onPointerUp={end}
                     onPointerCancel={end}
                     style={{
-                        position: "absolute",
-                        cursor: h.cursor,
+                        flex: "0 0 auto",
+                        height: HEADER_H,
+                        boxSizing: "border-box",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        padding: "0 6px 0 12px",
+                        background: "#f3f5f8",
+                        borderBottom: "1px solid #dde1e7",
+                        cursor: "move",
+                        userSelect: "none",
                         touchAction: "none",
-                        ...h.style,
                     }}
-                />
-            ))}
-        </div>
+                >
+                    <span
+                        style={{
+                            fontWeight: 600,
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                            whiteSpace: "nowrap",
+                        }}
+                    >
+                        {title}
+                    </span>
+                    <button
+                        type="button"
+                        aria-label="关闭"
+                        title="关闭"
+                        onPointerDown={(e) => e.stopPropagation()} // 点关闭按钮不触发拖动
+                        onClick={() => onClose && onClose()}
+                        style={{
+                            flex: "0 0 auto",
+                            width: 26,
+                            height: 26,
+                            padding: 0,
+                            border: "none",
+                            borderRadius: 4,
+                            background: "transparent",
+                            color: "#57606a",
+                            fontSize: 18,
+                            lineHeight: "26px",
+                            cursor: "pointer",
+                        }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.background = "#e5484d";
+                            e.currentTarget.style.color = "#fff";
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.background = "transparent";
+                            e.currentTarget.style.color = "#57606a";
+                        }}
+                    >
+                        ×
+                    </button>
+                </div>
+
+                {/* 内容区：内容超出才出现滚动条，放大到能容纳时自动消失 */}
+                <div
+                    style={{
+                        flex: "1 1 auto",
+                        minHeight: 0,
+                        overflow: "auto",
+                        padding: "10px 14px",
+                        ...(isHtml
+                            ? {}
+                            : {
+                                fontSize: fontLevel.px,
+                                whiteSpace: "pre-wrap",
+                                wordBreak: "break-word",
+                                overflowWrap: "anywhere",
+                            }),
+                    }}
+                >
+                    {isHtml ? <ShadowHtml html={htmlContent} zoom={fontLevel.zoom} /> : text}
+                </div>
+
+                {/* 底部工具栏：字号切换（小 / 中 / 大） */}
+                <div
+                    style={{
+                        flex: "0 0 auto",
+                        height: FOOTER_H,
+                        boxSizing: "border-box",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "flex-end",
+                        gap: 4,
+                        padding: "0 18px 0 12px", // 右侧留白，避免与右下角缩放手柄重叠
+                        background: "#f3f5f8",
+                        borderTop: "1px solid #dde1e7",
+                        userSelect: "none",
+                    }}
+                >
+                    {FONT_LEVELS.map((l) => {
+                        const active = l.key === level;
+                        return (
+                            <button
+                                key={l.key}
+                                type="button"
+                                title={l.label + "字体"}
+                                aria-pressed={active}
+                                onClick={() => setLevel(l.key)}
+                                style={{
+                                    minWidth: 28,
+                                    height: 24,
+                                    padding: "0 8px",
+                                    border: "1px solid " + (active ? "#2f6fed" : "#c9ced6"),
+                                    borderRadius: 4,
+                                    background: active ? "#2f6fed" : "#fff",
+                                    color: active ? "#fff" : "#1f2328",
+                                    fontSize: mFontSize.get(l.label),
+                                    lineHeight: "22px",
+                                    cursor: "pointer",
+                                }}
+                            >
+                                {l.label}
+                            </button>
+                        );
+                    })}
+                </div>
+
+                {/* 缩放手柄（四边 + 四角） */}
+                {RESIZE_HANDLES.map((h) => (
+                    <div
+                        key={h.dir}
+                        onPointerDown={(e) => begin(e, "resize", h.dir)}
+                        onPointerMove={move}
+                        onPointerUp={end}
+                        onPointerCancel={end}
+                        style={{
+                            position: "absolute",
+                            cursor: h.cursor,
+                            touchAction: "none",
+                            ...h.style,
+                        }}
+                    />
+                ))}
+            </div>
+        </>
     );
 }
 
 /**
  * 函数式调用：显示一个浮窗。
  * @param {string} text 要显示的文本
- * @param {{title?:string,width?:number,height?:number,format?:"auto"|"html"|"text",fontSize?:"small"|"medium"|"large"|"extra",onClose?:Function}} [options]
+ * @param {{title?:string,width?:number,height?:number,modal?:boolean,format?:"auto"|"html"|"text",fontSize?:"small"|"medium"|"large"|"extra",onClose?:Function}} [options]
  * @returns {{close:()=>void, update:(text:string)=>void}}
  */
 export function showFloatingWindow(text, options = {}) {
@@ -412,6 +438,22 @@ export function showFloatingWindow(text, options = {}) {
     let closed = false;
     let currentText = text;
 
+    // 模态：让页面上其他内容（含之前打开的浮窗）变为 inert，并锁定页面滚动
+    const modal = !!options.modal;
+    let unlock = null;
+    if (modal) {
+        const inerted = Array.from(document.body.children).filter(
+            (el) => el !== host && !el.inert
+        );
+        inerted.forEach((el) => (el.inert = true));
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        unlock = () => {
+            inerted.forEach((el) => (el.inert = false));
+            document.body.style.overflow = prevOverflow;
+        };
+    }
+
     const bringToFront = () => {
         if (closed) return;
         if (Number(host.style.zIndex) !== zCounter) {
@@ -424,6 +466,7 @@ export function showFloatingWindow(text, options = {}) {
         closed = true;
         // 异步卸载，避免在 React 事件处理过程中同步卸载自身
         setTimeout(() => {
+            unlock && unlock();
             root.unmount();
             host.remove();
             options.onClose && options.onClose();
@@ -439,6 +482,7 @@ export function showFloatingWindow(text, options = {}) {
                 title={options.title}
                 width={options.width}
                 height={options.height}
+                modal={modal}
                 onClose={close}
                 onFocus={bringToFront}
             />

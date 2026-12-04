@@ -6,6 +6,7 @@ import { AlertBanner } from "./utils/alert/AlertBanner.jsx";
 import { showSimpleInputModal } from "./utils/ShowSimpleInputModal.jsx";
 import { useNatsFetch } from "../../service_net/useNatsFetch.js";
 import { showConfirmModal } from "./utils/ShowConfirmModal.jsx";
+import { showFloatingWindow } from "./utils/ShowFloatingWindow.jsx";
 import { ContextMenu } from "./utils/ContextMenu.jsx";
 import SidebarLite from "./components/SidebarLite";
 import AccordionSidebar from "./components/AccordionSidebar";
@@ -121,7 +122,50 @@ export default function App() {
         };
         const items = [
             {
-                label: 'Delete Quiz',
+                label: 'Info',
+                icon: InfoQuizIcon(),
+                onClick: async () => {
+                    if (quiz == null || quiz?.length === 0) return
+                    const qaCount = await count_qa(user, quiz);
+                    showFloatingWindow(
+                        (
+                            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'center' }}>
+                                <thead>
+                                    <tr style={{ backgroundColor: '#f5f5f5', borderBottom: '1px solid #ddd' }}>
+                                        <th style={{ padding: '8px' }}>Questions</th>
+                                        <th style={{ padding: '8px' }}>Correct</th>
+                                        <th style={{ padding: '8px' }}>Incorrect</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style={{ padding: '8px', fontWeight: 'bold' }}>{qaCount.question_count}</td>
+                                        <td style={{ padding: '8px', color: 'green', fontWeight: 'bold' }}>{qaCount.correct_count}</td>
+                                        <td style={{ padding: '8px', color: 'red', fontWeight: 'bold' }}>{qaCount.incorrect_count}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        ),
+                        {
+                            title: `Quiz Info: ${quiz}`,
+                            modal: true,
+                            width: 400,
+                            height: 200,
+                        }
+                    )
+                }
+            },
+            {
+                label: 'Transfer',
+                icon: TransferQuizIcon(),
+                onClick: async () => {
+                    if (quiz == null || quiz?.length === 0) return
+
+                }
+            },
+            {
+                label: 'Delete',
+                icon: DelQuizIcon(),
                 onClick: async () => {
                     if (quiz == null || quiz?.length === 0) return
                     if (await showConfirmModal({ title: "Deleting Quiz?", text: `${quiz}` })) {
@@ -166,6 +210,7 @@ export default function App() {
             // { divider: true },
             {
                 label: 'Logout',
+                icon: LogoutIcon(),
                 onClick: async () => {
                     if (await showConfirmModal({ title: "Logout ?" })) {
                         navigate('/')
@@ -200,6 +245,7 @@ export default function App() {
                 items = [
                     {
                         label: 'New Quiz',
+                        icon: NewQuizIcon(),
                         onClick: async () => {
                             let qz = await showSimpleInputModal({ title: "新建题库名", label: "" });
                             if (!qz) return
@@ -344,3 +390,35 @@ function DelQuizIcon() {
         </svg>
     );
 }
+
+function TransferQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M4 7h12" />
+            <path d="M13 4l3 3-3 3" />
+            <path d="M16 13H4" />
+            <path d="M7 10l-3 3 3 3" />
+        </svg>
+    );
+}
+
+function InfoQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="M10 9.5v4" />
+            <circle cx="10" cy="6.8" r="0.5" fill="currentColor" stroke="none" />
+        </svg>
+    );
+}
+
+function LogoutIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M10 3.5H5.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H10" />
+            <path d="M15.5 10H7.5" />
+            <path d="M12.5 7l3 3-3 3" />
+        </svg>
+    );
+}
+

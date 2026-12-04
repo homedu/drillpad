@@ -148,6 +148,8 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                     <div className="my-2 flex items-center gap-3 ml-auto">
                         <RadioGroup
                             name="evalMode"
+                            vertical
+                            fixed
                             value={filter.evalMode}
                             disabled={!canFetch || answering}
                             onChange={(val) => setFilter({ ...filter, evalMode: val })}

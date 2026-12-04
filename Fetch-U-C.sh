@@ -13,7 +13,7 @@ fetch_u_c() {
     export SSHPASS="$pass"
     trap 'unset SSHPASS' RETURN
 
-    REMOTE="root@100.115.50.31"
+    REMOTE="root@192.168.1.159"
     REMOTE_ROOT="/home/qmiao/qm1_share/drillpad"
 
     mkdir -p ./fetch

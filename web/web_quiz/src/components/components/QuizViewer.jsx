@@ -8,7 +8,7 @@ import { AnswerRecordError, QuestionRateError, QuestionRateFetchError } from "..
 import { AiHelpIcon, NoteIcon, BookmarkIcon, RatingIcon } from "./icons.js";
 import { getPrompt } from "../../../../prompts/prompt_util.js";
 import { questionTypes } from "./questionTypes/index.js";
-import { showFloatingWindow } from "../../utils/FloatingWindow";
+import { showFloatingWindow } from "../../utils/ShowFloatingWindow.jsx";
 import { showRatingModal } from "../../utils/ShowRatingModal";
 import { showInputModal } from "../../utils/ShowInputModal.jsx";
 import { showWangEditorModal, makeUploadConfig } from "../../utils/ShowWangEditorModal";
