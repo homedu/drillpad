@@ -144,6 +144,7 @@ vite.config.ts.timestamp-*
 
 #
 web_gAI/
+fetch/
 users/
 scripts/useless
 scripts/*/quiz_gen
@@ -152,7 +153,6 @@ scripts/*.tsv
 debug.txt
 resource
 
-fetch/
 web/web_quiz/uploads
 web/web_quiz/.bun-cache
 web/web_quiz/svr-upload

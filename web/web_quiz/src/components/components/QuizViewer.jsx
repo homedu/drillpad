@@ -24,7 +24,7 @@ const judge = (q, answer) => {
 };
 
 // 选择题渲染与交互组件
-export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, filter = { evalMode: "", rating: 0 }, onSubmit, onInvalidSubmit, onNoQuestions, onQuestionsReady, onReset }) {
+export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, filter = { evalMode: "", rating: 0 }, triggerSubmit, onInvalidSubmit, onNoQuestions, onQuestionsReady }) {
     // userAnswers: { [questionId]: 由各题型自己定义形状的作答状态 }
     const [userAnswers, setUserAnswers] = useState({});
     const [submitted, setSubmitted] = useState(false);
@@ -142,16 +142,18 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         try {
             // 等待后台保存完成
             const result = await record_answer(user, quiz, correct, incorrect, blank);
-            // console.log(result);
-
-            // record_answer 成功完成后，再通知父组件进行后续刷新
-            onSubmit?.();
-
+            console.log(result);
         } catch (err) {
             const message = err instanceof AnswerRecordError ? err.message : `未知错误: ${err?.message ?? err}`;
             console.error(message);
         }
-    }, [questions, userAnswers, user, quiz, record_answer, onSubmit]);
+    }, [questions, userAnswers, user, quiz, record_answer]);
+
+    useEffect(() => {
+        if (triggerSubmit) {
+            handleSubmit();
+        }
+    }, [triggerSubmit, handleSubmit]);
 
     // 5. 双击触发的处理函数
     const handleDoubleClick = (key, group, evalMode, event) => {
@@ -462,13 +464,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
             })}
 
             <div className="mt-5 flex items-center gap-4">
-                {!submitted
-                    ? (<button onClick={handleSubmit} className={tw.submitBtn}> 提交答案 </button>)
-                    : (<>
-                        {/* <button onClick={onReset} className={tw.resetBtn}> 重新作答 </button> */}
-                        <div className="text-lg font-bold text-[#24292e]"> 客观题得分：{score} / {questions.filter((q) => q.evalMode !== "SUB").length} </div>
-                    </>)
-                }
+                {submitted && (<div className="ml-auto text-lg font-bold text-[#24292e]"> 客观题得分：{score} / {questions.filter((q) => q.evalMode !== "SUB").length} </div>)}
             </div>
 
         </div>

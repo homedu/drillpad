@@ -3,6 +3,7 @@ import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import QuizViewer from "./components/QuizViewer.jsx";
 import { RadioGroup } from "../utils/RadioGroup.jsx";
+import QuizTimerButton, { formatTime } from "./components/QuizTimerButton.jsx";
 import { styles as tw } from "./styles.js";
 import { useNatsFetch } from "../../../service_net/useNatsFetch.js";
 import { QuizFetchError } from "../../../service_net/QDPErr.js";
@@ -11,12 +12,34 @@ import "../../../utils/util_str.js";
 
 export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmitQuiz, onNoQuestions }) {
     const { alertState, showAlert, hideAlert } = useAlert(3000);
-    const { status, loading,
+    const { loading,
         fetch_quiz,
         count_qa,
         fetch_group_ref,
         list_group
     } = useNatsFetch();
+
+    const [status, setStatus] = useState("idle");
+    const [elapsed, setElapsed] = useState(0);
+    const hint = {
+        idle: "点击右下角按钮开始答题并计时。",
+        running: "答题进行中，再次点击按钮结束计时。",
+        finished: `答题已结束，总用时 ${formatTime(elapsed)}。`,
+    }[status];
+    useEffect(() => {
+        switch (status) {
+            case "idle":
+                break;
+            case "running":
+                fetchQuiz();
+                // showAlert(hint, "success", 2000);
+                break;
+            case "finished":
+                handleSubmit();
+                // showAlert(hint, "success", 2000);
+                break;
+        }
+    }, [status])
 
     const [fileContent, setFileContent] = useState("");
     const [mapGroupRef, setMapGroupRef] = useState(null);
@@ -92,9 +115,6 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
         }
     }
 
-    // 彻底清空并重新初始化作答
-    const handleResetQuiz = () => { setQuizKey((prev) => prev + 1); };
-
     const showQACount = async () => {
         const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : { question_count: 0, correct_count: 0, incorrect_count: 0 };
         setQuestionCount(qaCount.question_count);
@@ -137,17 +157,13 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                                 { label: '客观题', value: 'OBJ' },
                             ]}
                         />
-                        <button
-                            onClick={fetchQuiz}
-                            disabled={!canFetch || answering}
-                            className={cn(
-                                tw.input,
-                                tw.fetchBtn(canFetch && !answering),
-                                "w-30"
-                            )}
+                        <QuizTimerButton
+                            ignoreMs={3000}
+                            onStatusChange={(s, ms) => { setStatus(s); setElapsed(ms); }}
+                            onFinish={(ms) => console.log("总用时(ms):", ms)}
                         >
                             {loading ? `⏳ 读取中...` : "📁 开始练习"}
-                        </button>
+                        </QuizTimerButton>
                     </div>)
                 }
             </div>
@@ -161,11 +177,10 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                     quizFileContent={fileContent}
                     mGroupRef={mapGroupRef}
                     filter={filter}
-                    onSubmit={handleSubmit}
+                    triggerSubmit={status === "finished"}
                     onInvalidSubmit={handleInvalidSubmit}
                     onNoQuestions={handleNoQuestions}
                     onQuestionsReady={handleQuestionsReady}
-                    onReset={handleResetQuiz}
                 />
             )}
         </div>
