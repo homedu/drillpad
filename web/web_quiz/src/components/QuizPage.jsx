@@ -163,9 +163,7 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                             ignoreMs={3000}
                             onStatusChange={(s, ms) => { setStatus(s); setElapsed(ms); }}
                             onFinish={(ms) => console.log("总用时(ms):", ms)}
-                        >
-                            {loading ? `⏳ 读取中...` : "📁 开始练习"}
-                        </QuizTimerButton>
+                        />
                     </div>)
                 }
             </div>

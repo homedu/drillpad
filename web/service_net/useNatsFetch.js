@@ -234,22 +234,26 @@ export function useNatsFetch() {
         }
     }, [])
 
+    // quiz: "ALL" to fetch all quizzes' count
     // count_type: "question_count" | "correct_count" | "incorrect_count" | "raw"
     const count_qa = useCallback(async (user, quiz, count_type = "raw") => {
         const payload = { user, quiz };
         setLoading(true);
         try {
             const result = await reqNATS(TOPIC.T_QA_COUNT, payload, { timeout: 10000 });
-            if (count_type === "raw") {
+            if (quiz === "ALL") {
                 return result;
             }
-            if (!hasProperty(result, count_type)) {
+            if (count_type === "raw") {
+                return result?.[quiz];
+            }
+            if (result && !hasProperty(result[quiz], count_type)) {
                 throw new NatsResponseParseError(
                     `Invalid field '${count_type}', cannot be found in response JSON`,
-                    JSON.stringify(result)
+                    JSON.stringify(result?.[quiz])
                 );
             };
-            return result[count_type];
+            return result[quiz][count_type];
         } catch (err) {
             throw new QDPErr.QACountError(
                 `获取考题记录失败: ${describeError(err)}`,

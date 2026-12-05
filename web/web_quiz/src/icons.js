@@ -1,3 +1,110 @@
+export function NewQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M11 3.5H5.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9" />
+            <path d="M15.5 2.5a1.414 1.414 0 0 1 2 2L10.5 11.5 8 12l.5-2.5 7-7Z" />
+        </svg>
+    );
+}
+
+export function DelQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M3.5 5.5h13" />
+            <path d="M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5" />
+            <path d="M5 5.5l.8 10a1.5 1.5 0 0 0 1.5 1.5h5.4a1.5 1.5 0 0 0 1.5-1.5l.8-10" />
+            <path d="M8.5 9v4.5M11.5 9v4.5" />
+        </svg>
+    );
+}
+
+export function TransferQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M4 7h12" />
+            <path d="M13 4l3 3-3 3" />
+            <path d="M16 13H4" />
+            <path d="M7 10l-3 3 3 3" />
+        </svg>
+    );
+}
+
+export function InfoQuizIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="M10 9.5v4" />
+            <circle cx="10" cy="6.8" r="0.5" fill="currentColor" stroke="none" />
+        </svg>
+    );
+}
+
+export function LogoutIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+            <path d="M10 3.5H5.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H10" />
+            <path d="M15.5 10H7.5" />
+            <path d="M12.5 7l3 3-3 3" />
+        </svg>
+    );
+}
+
+export function ChevronIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    );
+}
+
+export function OpenFolderIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+        </svg>
+    );
+}
+
+export function ClosedFolderIcon() {
+    return (
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L 10 4.414l6.293 6.293a1 1 0 001.414-1.414l-7-7z" />
+            <path d="M3 9a2 2 0 012-2h10a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+        </svg>
+    );
+}
+
+export const PenIcon = () => (
+    <svg xmlns="http://w3.org" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-5 h-5">
+        <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+    </svg>
+);
+
+export const ArrowIcon = ({ direction, className = 'w-5 h-5' }) => {
+    const svgProps = {
+        xmlns: 'http://w3.org',
+        fill: 'none',
+        viewBox: '0 0 24 24',
+        strokeWidth: '2',
+        stroke: 'currentColor',
+        className: className,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+    };
+    switch (direction) {
+        case 'L': // 左箭头
+            return (<svg {...svgProps}> <path d="M15.75 19.5 8.25 12l7.5-7.5" /> </svg>);
+        case 'R': // 右箭头
+            return (<svg {...svgProps}> <path d="M8.25 4.5l7.5 7.5-7.5 7.5" /> </svg>);
+        case 'U': // 上箭头
+            return (<svg {...svgProps}> <path d="M4.5 15.75L12 8.25l7.5 7.5" /> </svg>);
+        case 'D': // 下箭头
+            return (<svg {...svgProps}> <path d="M19.5 8.25l-7.5 7.5-7.5-7.5" /> </svg>);
+        default:
+            return null;
+    }
+};
+
 export const BookmarkIcon = ({ index, bookmarked }) => {
     const markedColor = bookmarked.includes(index) ? "#2F80ED" : "#FFFFFF"
     return (

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { buildTree } from "../../utils/utils.js";
 import { useAlert } from "./utils/alert/useAlert.js";
 import { AlertBanner } from "./utils/alert/AlertBanner.jsx";
+import { InfoQuizIcon, TransferQuizIcon, DelQuizIcon, NewQuizIcon, LogoutIcon } from "./icons.js";
 import { showSimpleInputModal } from "./utils/ShowSimpleInputModal.jsx";
 import { useNatsFetch } from "../../service_net/useNatsFetch.js";
 import { showConfirmModal } from "./utils/ShowConfirmModal.jsx";
@@ -94,6 +95,7 @@ export default function App() {
     const [quizList, setQuizList] = useState([]);
     const [quizTree, setQuizTree] = useState([]);
     const [quiz, setQuiz] = useState(null);
+    const [quizzesCount, setQuizzesCount] = useState({});
 
     useEffect(() => {
         if (!user) {
@@ -105,7 +107,10 @@ export default function App() {
             setUser(user.replace(/\/editor$/, ""));
             return;
         }
-        (async () => { setQuizList(await list_quiz(user)); })()
+        (async () => {
+            setQuizList(await list_quiz(user));
+            setQuizzesCount(await count_qa(user, "ALL"));
+        })()
     }, [user]);
 
     useEffect(() => {
@@ -160,7 +165,7 @@ export default function App() {
                 icon: TransferQuizIcon(),
                 onClick: async () => {
                     if (quiz == null || quiz?.length === 0) return
-
+                    // TODO:
                 }
             },
             {
@@ -183,7 +188,7 @@ export default function App() {
         ];
         return (
             <div
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
+                className="flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-xs font-semibold uppercase cursor-pointer"
                 onClick={handleClick}>
                 ...
                 {menu && (<ContextMenu x={menu.x} y={menu.y} items={items} onClose={() => setMenu(null)} />)}
@@ -287,6 +292,21 @@ export default function App() {
     const pick = (section) => (item) => setPicked({ section, item });
     const sel = (section) => (picked?.section === section ? picked.item : null);
 
+    const StatusQuizLeaf = ({ quiz }) => {
+        // 状态仅仅针对客观题统计
+        const qaCount = quizzesCount?.[quiz];
+        const qc = qaCount?.question_count ?? 0;
+        const cc = qaCount?.correct_count ?? 0;
+        const ic = qaCount?.incorrect_count ?? 0;
+        let s = ""
+        if (qc > 0) {                              // 有题
+            s = qc === cc && ic === 0 ? "🟢" : s; // 全部做对，没有做错
+            s = qc - cc > 0 ? "🔵" : s;           // 有待练习的题目
+            s = ic > 0 ? "🔴" : s;                // 有做错的
+        }
+        return (<span> {s} </span>);
+    };
+
     const sections = [
         {
             id: "quiz",
@@ -300,6 +320,7 @@ export default function App() {
                     onSelect={(node) => setQuiz(node)} // 在这里接路由，如 navigate(node.path)
                     // 
                     renderCtxQuizLeaf={mode === "EDITOR" ? (props) => <SlotCtxQuizLeaf {...props} /> : null}
+                    renderStatusQuizLeaf={mode !== "EDITOR" ? (props) => <StatusQuizLeaf {...props} /> : null}
                 />
             ),
         },
@@ -370,55 +391,3 @@ export default function App() {
         </>
     );
 }
-
-function NewQuizIcon() {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M11 3.5H5.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V9" />
-            <path d="M15.5 2.5a1.414 1.414 0 0 1 2 2L10.5 11.5 8 12l.5-2.5 7-7Z" />
-        </svg>
-    );
-}
-
-function DelQuizIcon() {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M3.5 5.5h13" />
-            <path d="M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5" />
-            <path d="M5 5.5l.8 10a1.5 1.5 0 0 0 1.5 1.5h5.4a1.5 1.5 0 0 0 1.5-1.5l.8-10" />
-            <path d="M8.5 9v4.5M11.5 9v4.5" />
-        </svg>
-    );
-}
-
-function TransferQuizIcon() {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M4 7h12" />
-            <path d="M13 4l3 3-3 3" />
-            <path d="M16 13H4" />
-            <path d="M7 10l-3 3 3 3" />
-        </svg>
-    );
-}
-
-function InfoQuizIcon() {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <circle cx="10" cy="10" r="7" />
-            <path d="M10 9.5v4" />
-            <circle cx="10" cy="6.8" r="0.5" fill="currentColor" stroke="none" />
-        </svg>
-    );
-}
-
-function LogoutIcon() {
-    return (
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
-            <path d="M10 3.5H5.5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H10" />
-            <path d="M15.5 10H7.5" />
-            <path d="M12.5 7l3 3-3 3" />
-        </svg>
-    );
-}
-

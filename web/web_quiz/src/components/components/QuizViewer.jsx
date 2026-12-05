@@ -5,7 +5,7 @@ import { cn, joinUrl } from "../../../../utils/utils.js";
 import "../../../../utils/util_str.js";
 import { useNatsFetch } from "../../../../service_net/useNatsFetch.js";
 import { AnswerRecordError, QuestionRateError, QuestionRateFetchError } from "../../../../service_net/QDPErr.js";
-import { AiHelpIcon, NoteIcon, BookmarkIcon, RatingIcon } from "./icons.js";
+import { AiHelpIcon, NoteIcon, BookmarkIcon, RatingIcon } from "../../icons.js";
 import { getPrompt } from "../../../../prompts/prompt_util.js";
 import { questionTypes } from "./questionTypes/index.js";
 import { showFloatingWindow } from "../../utils/ShowFloatingWindow.jsx";
@@ -115,13 +115,13 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
     const handleSubmit = useCallback(async () => {
 
         // validate...
-        for (const q of questions) {
-            // 作文题目必须作答
-            if (q.type === 'WR' && !userAnswers[q.id]) {
-                onInvalidSubmit?.("作文题目必须作答，不可为空")
-                return;
-            }
-        }
+        // for (const q of questions) {
+        //     // 作文题目必须作答
+        //     if (q.type === 'WR' && !userAnswers[q.id]) {
+        //         onInvalidSubmit?.("作文题目必须作答，不可为空")
+        //         return;
+        //     }
+        // }
 
         // 统计答案, 根据当前 userAnswers 直接计算答案分类
         const correct = [];

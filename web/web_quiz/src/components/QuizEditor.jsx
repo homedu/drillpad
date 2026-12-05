@@ -7,7 +7,7 @@ import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import RichTextEditor from "../utils/RichTextEditor.jsx";
 import { styles as tw } from "./styles_e.js";
-import { PenIcon, ArrowIcon } from "./icons_e.js";
+import { ArrowIcon } from "../icons.js";
 import { useNatsFetch } from "../../../service_net/useNatsFetch.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
@@ -260,9 +260,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
     // 更换不同的QUIZ，清空页面，刷新不同题库题数
     useEffect(() => {
         (async () => {
-            setQuestionCount(await count_qa(user, selectedQuiz, "question_count"))
-            setListGroup(await list_group(user, selectedQuiz))
-            setListGroupRef(await list_group_ref(user, selectedQuiz))
+            selectedQuiz && setQuestionCount(await count_qa(user, selectedQuiz, "question_count"))
+            selectedQuiz && setListGroup(await list_group(user, selectedQuiz))
+            selectedQuiz && setListGroupRef(await list_group_ref(user, selectedQuiz))
             resetForm()
         })();
     }, [selectedQuiz]);
@@ -498,7 +498,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
                         disabled={!selectedQuiz?.trim() || !group.trim()}
                         className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
                     >
-                        {/* <PenIcon /> */}
                         编辑
                     </button>
 

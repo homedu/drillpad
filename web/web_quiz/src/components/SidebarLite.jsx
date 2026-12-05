@@ -28,6 +28,7 @@ export default function SidebarLite({
     defaultExpandedIds = [],
     //
     renderCtxQuizLeaf = null,
+    renderStatusQuizLeaf = null,
 }) {
     /* ---------- 树：展开 / 选中 ---------- */
     const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds));
@@ -68,6 +69,7 @@ export default function SidebarLite({
                             onSelect={handleSelect}
                             //
                             renderCtxQuizLeaf={renderCtxQuizLeaf}
+                            renderStatusQuizLeaf={renderStatusQuizLeaf}
                         />
                     ))}
                 </ul>
@@ -77,7 +79,7 @@ export default function SidebarLite({
 }
 
 /* ---------- 递归树节点 ---------- */
-function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderCtxQuizLeaf = null }) {
+function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderCtxQuizLeaf = null, renderStatusQuizLeaf = null }) {
     const isBranch = Array.isArray(node.children) && node.children.length > 0;
     const isOpen = isBranch && expanded.has(node.id);
     const isSelected = !isBranch && selectedId === node.id;
@@ -107,7 +109,11 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
                     <span className="truncate leading-normal">{node.label}</span>
                 </div>
 
-                {!isBranch && renderCtxQuizLeaf?.({ quiz: node.id })}
+                {/* Editor Mode Context Menu */}
+                {!isBranch && isSelected && renderCtxQuizLeaf?.({ quiz: node.id })}
+
+                {/* Status Indicator */}
+                {!isBranch && renderStatusQuizLeaf?.({ quiz: node.id })}
 
             </button>
 
@@ -124,6 +130,7 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
                             onSelect={onSelect}
                             //
                             renderCtxQuizLeaf={renderCtxQuizLeaf}
+                            renderStatusQuizLeaf={renderStatusQuizLeaf}
                         />
                     ))}
                 </ul>
@@ -131,29 +138,3 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
         </li>
     );
 }
-
-/* ---------- 内联图标（避免引入图标库） ---------- */
-// function ChevronIcon({ className }) {
-//     return (
-//         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" className={className} aria-hidden="true">
-//             <path d="M7 4l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-//         </svg>
-//     );
-// }
-
-// function OpenFolderIcon({ className }) {
-//     return (
-//         <svg viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
-//             <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
-//         </svg>
-//     );
-// }
-
-// function ClosedFolderIcon({ className }) {
-//     return (
-//         <svg viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
-//             <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L 10 4.414l6.293 6.293a1 1 0 001.414-1.414l-7-7z" />
-//             <path d="M3 9a2 2 0 012-2h10a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-//         </svg>
-//     );
-// }

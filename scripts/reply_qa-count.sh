@@ -41,15 +41,30 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
         exit 1
     }
 
-    ensure_file QUIZ_FILE="${DIR_USER}/quiz_bank/${QUIZ}.tsv" || { echo $?; exit 1;}
-    ensure_file REC_CORRECT="${DIR_USER}/answer_record/${QUIZ}/correct.tsv" || { echo $?; exit 1;}
-    ensure_file REC_INCORRECT="${DIR_USER}/answer_record/${QUIZ}/incorrect.tsv" || { echo $?; exit 1;}
+    quiz_stat() {
+        local quiz="$1"
+        local quiz_file="${DIR_USER}/quiz_bank/${quiz}.tsv"
+        local rec_correct="${DIR_USER}/answer_record/${quiz}/correct.tsv"
+        local rec_incorrect="${DIR_USER}/answer_record/${quiz}/incorrect.tsv"
 
-    nQ=$(awk 'END {print NR}' "${QUIZ_FILE}")
-    nC=$(awk 'END {print NR}' "${REC_CORRECT}")
-    nI=$(awk 'END {print NR}' "${REC_INCORRECT}")
+        # 只读统计：文件不存在时按 0 处理，不创建任何文件
+        local nQ=0 nC=0 nI=0
+        [[ -f "$quiz_file" ]] && nQ=$(awk 'END {print NR}' "$quiz_file")
+        [[ -f "$rec_correct" ]] && nC=$(awk 'END {print NR}' "$rec_correct")
+        [[ -f "$rec_incorrect" ]] && nI=$(awk 'END {print NR}' "$rec_incorrect")
 
-    jq -n --arg nQ "$nQ" --arg nC "$nC" --arg nI "$nI" '{question_count: $nQ, correct_count: $nC, incorrect_count: $nI}'
+        jq -n --arg QUIZ "$quiz" --argjson nQ "$nQ" --argjson nC "$nC" --argjson nI "$nI" \
+            '{($QUIZ): {question_count: $nQ, correct_count: $nC, incorrect_count: $nI}}'
+    }
+
+    if [[ "$QUIZ" = "ALL" ]]; then
+        # 返回值是 JSON 数组，用 jq 逐个取出(-r 去掉引号)
+        while IFS= read -r q; do
+            [[ -n "$q" ]] && quiz_stat "$q"
+        done < <(./QuizList.sh "$CUR_USER" | jq -r '.[]') | jq -s 'add // {}'
+    else
+        quiz_stat "$QUIZ"
+    fi
 
 else
 
