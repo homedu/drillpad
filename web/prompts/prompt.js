@@ -120,6 +120,6 @@ export const getPromptObject = (quiz, type, question, question_ref, isEval = fal
 
     let w = type === "WR" ? wrapper_w : wrapper;
     const p = makePrompt(quiz, w);
-    if (!p) throw new Error(`No prompt found for quiz: ${quiz}`);
+    if (!p) return Error(`No prompt found for quiz: ${quiz}`);
     return p;
 }

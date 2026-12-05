@@ -174,9 +174,14 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         try {
             event.preventDefault();
             const answered_sub = (userAnswers[key]?.map((a) => a.text.trim() ? a.text : "[NOT ANSWERED]"))?.join(" ;; ") ?? "[NOT ANSWERED]"
+            const prompt = getPrompt(quiz, type, question.humanReadableQuestion, group_ref, eval_mode, answered_sub, answer_ref);
+            if (prompt instanceof Error) {
+                alert(`生成提示词失败: ${prompt.message}`);
+                return;
+            }
             const r = await showInputModal({
                 title: "编辑提示词",
-                defaultValue: getPrompt(quiz, type, question.humanReadableQuestion, group_ref, eval_mode, answered_sub, answer_ref),
+                defaultValue: prompt,
             });
             if (r !== null) {
                 // console.log(r);

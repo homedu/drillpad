@@ -25,5 +25,6 @@ const makePrompt = (p) => {
 
 export const getPrompt = (quiz, type, question, question_ref, isEval, answered_sub, answer_ref) => {
     const po = getPromptObject(quiz, type, question, question_ref, isEval, answered_sub, answer_ref)
+    if (po instanceof Error) return po;
     return makePrompt(po).replace(/\n/g, '<br>');
 }
