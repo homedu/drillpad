@@ -6,11 +6,12 @@ import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorMo
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
 import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import RichTextEditor from "../utils/RichTextEditor.jsx";
-import { styles as tw } from "./styles_e.js";
+import { styles as tw } from "./styles.js";
 import { ArrowIcon } from "../icons.js";
 import { useNatsFetch } from "../../../service_net/useNatsFetch.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
+import { QuizEditorTitle } from "./QuizTitle.jsx";
 import { IP_SERVER_UPLOAD } from "../../../config.js";
 
 /**
@@ -357,9 +358,13 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
             <AlertBanner alert={alertState} onClose={hideAlert} className={cn(alertState.visible ? "mb-4" : "")} />
 
-            <div className="flex items-center">
-                <span className="block uppercase font-bold text-xl text-olive-900 mb-1">{isQuizReady ? selectedQuiz.part(-1) : "侧边栏选择题库进行题目录入编辑，或新建题库录入"}</span>
-            </div>
+            <QuizEditorTitle
+                quiz={selectedQuiz}
+                questionCount={0}
+                objQuestionCount={0}
+                subQuestionCount={0}
+                groupCount={0}
+            />
 
             {isQuizReady && (<div>
 

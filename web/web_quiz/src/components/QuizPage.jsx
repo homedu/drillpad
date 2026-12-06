@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useAlert } from "../utils/alert/useAlert.js";
+import { QuizPageTitle } from "./QuizTitle.jsx";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import QuizViewer from "./components/QuizViewer.jsx";
 import { RadioGroup } from "../utils/RadioGroup.jsx";
@@ -154,40 +155,18 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
             <AlertBanner alert={alertState} onClose={hideAlert} className={cn(alertState.visible ? "mb-4" : "")} />
 
             <div className="flex items-center">
-                <div className="flex items-center justify-between gap-4 w-full">
-                    <span className="italic uppercase font-bold text-lg text-olive-900 pl-4 pt-3">
-                        {selectedQuiz?.part(-1) ?? "侧边栏选择题库进行题目练习"}
-                    </span>
-                    {selectedQuiz?.part(-1) && (
-                        <table className="shrink-0 whitespace-nowrap border-collapse text-center">
-                            <thead>
-                                <tr className="bg-[#f5f5f5] border-b border-[#ddd] text-gray-600 text-sm">
-                                    <th className="p-2"></th>
-                                    <th className="p-2">数量</th>
-                                    <th className="p-2">已练习</th>
-                                    <th className="p-2">掌握</th>
-                                    <th className="p-2">待练习/巩固</th>
-                                </tr>
-                            </thead>
-                            <tbody className="text-sm">
-                                <tr>
-                                    <td className="p-2">客观题</td>
-                                    <td className="p-2 font-bold">{objQuestionCount}</td>
-                                    <td className="p-2 text-blue-600 font-bold">{+correctCount + +incorrectCount}</td>
-                                    <td className="p-2 text-green-600 font-bold">{correctCount}</td>
-                                    <td className="p-2 text-red-600 font-bold">{+objQuestionCount - +correctCount}</td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2">主观题</td>
-                                    <td className="p-2 font-bold">{subQuestionCount}</td>
-                                    <td className="p-2 text-blue-600 font-bold">{subQuestionDidCount}</td>
-                                    <td className="p-2 text-green-600 font-bold">{subQuestionMasteredCount}</td>
-                                    <td className="p-2 text-red-600 font-bold">{subQuestionNeed2DoCount}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    )}
-                </div>
+
+                <QuizPageTitle
+                    quiz={selectedQuiz}
+                    objQuestionCount={objQuestionCount}
+                    correctCount={correctCount}
+                    incorrectCount={incorrectCount}
+                    subQuestionCount={subQuestionCount}
+                    subQuestionDidCount={subQuestionDidCount}
+                    subQuestionMasteredCount={subQuestionMasteredCount}
+                    subQuestionNeed2DoCount={subQuestionNeed2DoCount}
+                />
+
                 {isQuizReady && (
                     <div className="my-2 flex items-center gap-3 ml-auto">
                         <RadioGroup
