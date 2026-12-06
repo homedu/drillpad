@@ -182,8 +182,8 @@ export function useNatsFetch() {
         }
     }, []);
 
-    const rate_question = useCallback(async (user, quiz, qid, rating) => {
-        const payload = { user, quiz, qid, rating };
+    const rate_question = useCallback(async (user, quiz, qid, rating, evalMode) => {
+        const payload = { user, quiz, qid, rating, evalMode };
         setLoading(true);
         try {
             const result = await reqNATS(TOPIC.T_QUESTION_RATE, payload, { timeout: 10000 });

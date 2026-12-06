@@ -149,6 +149,7 @@ users/
 scripts/useless
 scripts/*/quiz_gen
 scripts/*.tsv
+scripts/*.txt
 *.lock
 debug.txt
 resource

@@ -69,27 +69,26 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
             exit 1
         }
 
-        IDS_INC_1=$(cat "${REC_INCORRECT}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ')
-        IDS_INC_2=$(cat "${REC_BLANK}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ')
+        IDS_INC_1=$(cat "${REC_INCORRECT}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ') # incorrect objective questions must do
+        IDS_INC_2=$(cat "${REC_BLANK}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ') # blank objective questions must do
         #
         # by default, all questions are fetched.
         # we excluded all rated questions into IDS_EXC.
         # only select questions by its importance and append them into IDS_INC
         #
         IDS_INC_3=$(awk -F'\t' -v now="$(date +%s)" '
-        BEGIN { th[1]=30; th[2]=15; th[3]=7; th[4]=3; th[5]=1 }
+        BEGIN { th[1]=60; th[2]=21; th[3]=7; th[4]=3; th[5]=1 }
         {
-            id=$1; w=$2; dt=$3
-            if (id == "" || !(w in th)) next
+            id=$1; w=$2; dt=$3; em=$4
+            if (id == "" || !(w in th) || em != "SUB") next
             split(dt, d, /[- :]/)
             ts = mktime(d[1] " " d[2] " " d[3] " " d[4] " " d[5] " " d[6])
             if (ts < 0) next
             if ((now - ts) > th[w] * 86400) printf "%s ", id
-        }' "${RATING}")
-        #
+        }' "${RATING}")                                                                       # rated suitable subjective questions must do
 
-        IDS_EXC_1=$(cat "${REC_CORRECT}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ')
-        IDS_EXC_2=$(cat "${RATING}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ') # by default, exclude all rated questions.
+        IDS_EXC_1=$(cat "${REC_CORRECT}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ') # correct objective could ignore
+        IDS_EXC_2=$(cat "${RATING}" 2>/dev/null | awk -F'\t' '{print $1}' | tr '\n' ' ') # by default, exclude all rated questions. only focus on included rated questions
 
         export IDS_INC="${IDS_INC_1% } ${IDS_INC_2% } ${IDS_INC_3% }"
         export IDS_EXC="${IDS_EXC_1% } ${IDS_EXC_2% }"

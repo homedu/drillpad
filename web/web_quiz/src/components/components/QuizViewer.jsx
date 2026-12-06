@@ -242,7 +242,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         }
     }
 
-    const handleRating = async (qid, type, index, event) => {
+    const handleRating = async (qid, type, evalMode, index, event) => {
         let defaultRating = 0;
         try {
             const result = await fetch_rate_question(user, quiz, qid);
@@ -257,7 +257,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
         const rating = (await showRatingModal({ title: `题目(${index + 1})权重`, defaultValue: defaultRating })) ?? -1;
         if (rating === -1) return
         try {
-            const result = await rate_question(user, quiz, qid, rating);
+            const result = await rate_question(user, quiz, qid, rating, evalMode);
             // console.log(result);
             setRatings((prev) => ({ ...prev, [qid]: rating }))
         } catch (err) {
@@ -376,7 +376,7 @@ export default function QuizViewer({ user, quiz, quizFileContent, mGroupRef, fil
                             </button>
                             {submitted && (
                                 <div>
-                                    <button type="button" className={tw.cardButton} onClick={(e) => handleRating(q.id, q.type, index, e)}>
+                                    <button type="button" className={tw.cardButton} onClick={(e) => handleRating(q.id, q.type, q.evalMode, index, e)}>
                                         <RatingIcon value={ratings?.[q.id]} />
                                     </button>
                                     <button type="button" className={tw.cardButton} onClick={(e) => handleNote(q.id, q.type, e)}>

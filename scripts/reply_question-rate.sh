@@ -33,6 +33,7 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
 
     QID=$(jq -r '.qid' <<< "${PARAM}")
     RATING=$(jq -r '.rating' <<< "${PARAM}")
+    EVAL=$(jq -r '.evalMode // "[NEED EVAL-MODE]"' <<< "${PARAM}")
 
     require_dir DIR_USER="../users/${CUR_USER}" || {
         echo "error: user not found: ${CUR_USER}"
@@ -44,14 +45,14 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     tmp=$(mktemp "${QUESTION_RATING_FILE}.XXXXXX")
     defer_trap 'rm -f "$tmp"' EXIT
 
-    awk -v OFS='\t' -v qid="${QID}" -v rating="${RATING}" -v tm="${CURRENT_TIME}" '
+    awk -v OFS='\t' -v qid="${QID}" -v rating="${RATING}" -v tm="${CURRENT_TIME}" -v eval="${EVAL}" '
         BEGIN {
             found = 0
         }
 
         $1 == qid {
             found = 1
-            print qid, rating, tm
+            print qid, rating, tm, eval
         }
         $1 != qid {
             print $0
@@ -59,10 +60,13 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
 
         END {
             if (!found) {
-                print qid, rating, tm
+                print qid, rating, tm, eval
             }
         }
     ' "${QUESTION_RATING_FILE}" > "$tmp" && mv "$tmp" "${QUESTION_RATING_FILE}"
+
+    # remove 0-rated lines, '2' is rating index
+    ./Filter0FieldLine.sh "${QUESTION_RATING_FILE}" 2
 
     jq -n --arg t "${CURRENT_TIME}" --arg s "success" --arg id "${QID}" '{ time: $t, status: $s, question_id: $id }'
 

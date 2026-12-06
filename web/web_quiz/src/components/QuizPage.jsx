@@ -47,6 +47,11 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
     const [quizKey, setQuizKey] = useState(0); // 用于彻底销毁并重新初始化 QuizViewer
 
     const [questionCount, setQuestionCount] = useState(0);
+    const [subQuestionCount, setSubQuestionCount] = useState(0);
+    const [objQuestionCount, setObjQuestionCount] = useState(0);
+    const [subQuestionDidCount, setSubQuestionDidCount] = useState(0);
+    const [subQuestionMasteredCount, setSubQuestionMasteredCount] = useState(0);
+    const [subQuestionNeed2DoCount, setSubQuestionNeed2DoCount] = useState(0);
     const [correctCount, setCorrectCount] = useState(0);
     const [incorrectCount, setIncorrectCount] = useState(0);
 
@@ -116,8 +121,22 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
     }
 
     const showQACount = async () => {
-        const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : { question_count: 0, correct_count: 0, incorrect_count: 0 };
+        const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : {
+            question_count: 0,
+            question_sub_count: 0,
+            question_obj_count: 0,
+            question_sub_did_count: 0,
+            question_sub_mastered_count: 0,
+            question_sub_need2do_count: 0,
+            correct_count: 0,
+            incorrect_count: 0
+        };
         setQuestionCount(qaCount.question_count);
+        setSubQuestionCount(qaCount.question_sub_count);
+        setObjQuestionCount(qaCount.question_obj_count);
+        setSubQuestionDidCount(qaCount.question_sub_did_count);
+        setSubQuestionMasteredCount(qaCount.question_sub_mastered_count);
+        setSubQuestionNeed2DoCount(qaCount.question_sub_need2do_count);
         setCorrectCount(qaCount.correct_count);
         setIncorrectCount(qaCount.incorrect_count);
         // console.log(`showQACount: ${qaCount}`);
@@ -137,12 +156,22 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
             <div className="flex items-center">
                 <div>
                     <span className="block uppercase font-bold text-xl text-olive-900 mb-1">{selectedQuiz?.part(-1) ?? "侧边栏选择题库进行题目练习"}</span>
-                    {selectedQuiz?.part(-1) && (<label className={cn(tw.label, "flex items-center gap-5")}>
-                        <span className="font-semibold text-sm text-gray-500">共 {questionCount} 习题</span>
-                        <span className="font-semibold text-sm text-blue-500">已练习 {+correctCount + +incorrectCount}</span>
-                        <span className="font-semibold text-sm text-green-600">掌握 {correctCount}</span>
-                        <span className="font-semibold text-sm text-red-600">待巩固 {+questionCount - +correctCount}</span>
-                    </label>)}
+                    {selectedQuiz?.part(-1) &&
+                        (<>
+                            <label className={cn(tw.label, "flex items-center gap-5 font-semibold text-sm")}>
+                                <span className="text-gray-500">客观题 {objQuestionCount} </span>
+                                <span className="text-blue-500">已练习 {+correctCount + +incorrectCount}</span>
+                                <span className="text-green-600">掌握 {correctCount}</span>
+                                <span className="text-red-600">待练习 {+objQuestionCount - +correctCount}</span>
+                            </label>
+                            <label className={cn(tw.label, "flex items-center gap-5 font-semibold text-sm")}>
+                                <span className="text-gray-500">主观题 {`${subQuestionCount}`} </span>
+                                <span className="text-blue-500">已练习 {`${subQuestionDidCount}`}</span>
+                                <span className="text-green-600">掌握 {`${subQuestionMasteredCount}`}</span>
+                                <span className="text-red-600">近期待巩固 {`${subQuestionNeed2DoCount}`}</span>
+                            </label>
+                        </>)
+                    }
                 </div>
                 {isQuizReady && (
                     <div className="my-2 flex items-center gap-3 ml-auto">
@@ -161,8 +190,12 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
                         />
                         <QuizTimerButton
                             ignoreMs={3000}
+                            disabled={(+objQuestionCount - +correctCount) === 0 && subQuestionNeed2DoCount === 0}
                             onStatusChange={(s, ms) => { setStatus(s); setElapsed(ms); }}
-                            onFinish={(ms) => console.log("总用时(ms):", ms)}
+                            onFinish={async (ms) => {
+                                console.log("总用时(ms):", ms);
+                                await showQACount();
+                            }}
                         />
                     </div>)
                 }

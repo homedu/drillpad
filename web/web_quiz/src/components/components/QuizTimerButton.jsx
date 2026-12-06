@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * ExamTimerButton —— 固定在视口右下角的“答题计时”按钮，状态与计时逻辑全部内置。
+ * QuizTimerButton —— 固定在视口右下角的“答题计时”按钮，状态与计时逻辑全部内置。
  *
  * 用法：
- *   <ExamTimerButton onStart={...} onFinish={(ms) => ...} />
+ *   <QuizTimerButton onStart={...} onFinish={(ms) => ...} />
  *
  * Props（均可选）：
  *   onStart(): 开始计时时触发
@@ -73,12 +73,13 @@ function StatusIcon({ status }) {
     );
 }
 
-export default function ExamTimerButton({
+export default function QuizTimerButton({
     onStart,
     onFinish,
     onStatusChange,
     labels,
     ignoreMs = 0, // 一次有效点击后，在此毫秒数内忽略后续点击
+    disabled = false,
     className = "bottom-6 right-6", // 位置类，默认右下角
 }) {
     const [status, setStatus] = useState("idle"); // idle | running | finished
@@ -111,6 +112,8 @@ export default function ExamTimerButton({
     };
 
     const handleClick = () => {
+        if (disabled) return;
+
         const now = Date.now();
         // 仍在忽略时间段内：直接丢弃。被忽略的点击不会刷新时间段，
         // 所以窗口始终从上一次有效点击起算
@@ -138,12 +141,13 @@ export default function ExamTimerButton({
 
     return (
         <button
+            disabled={disabled}
             type="button"
             onClick={handleClick}
             aria-disabled={locked}
             className={`fixed z-50 flex items-center gap-3 rounded-full px-5 py-3 text-white shadow-lg cursor-pointer disabled:cursor-not-allowed
                 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 
-                ${locked ? `${LOCKED_STYLES[status]} ${LOCKED_COMMON}` : `${STYLES[status]} ${ACTIVE_COMMON}`} ${className}`}
+                ${locked || disabled ? `${LOCKED_STYLES[status]} ${LOCKED_COMMON}` : `${STYLES[status]} ${ACTIVE_COMMON}`} ${className}`}
         >
             <StatusIcon status={status} />
             <span className="text-sm font-medium">{text}</span>

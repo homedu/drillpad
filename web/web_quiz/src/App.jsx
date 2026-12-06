@@ -293,16 +293,27 @@ export default function App() {
     const sel = (section) => (picked?.section === section ? picked.item : null);
 
     const StatusQuizLeaf = ({ quiz }) => {
-        // 状态仅仅针对客观题统计
         const qaCount = quizzesCount?.[quiz];
         const qc = qaCount?.question_count ?? 0;
+        const qc_sub = qaCount?.question_sub_count ?? 0;
+        const qc_obj = qaCount?.question_obj_count ?? 0;
+        const qc_sub_m = qaCount?.question_sub_mastered_count ?? 0;
         const cc = qaCount?.correct_count ?? 0;
         const ic = qaCount?.incorrect_count ?? 0;
+        const qc_sub_n2d = qaCount?.question_sub_need2do_count ?? 0;
+
         let s = ""
-        if (qc > 0) {                              // 有题
-            s = qc === cc && ic === 0 ? "🟢" : s; // 全部做对，没有做错
-            s = qc - cc > 0 ? "🔵" : s;           // 有待练习的题目
-            s = ic > 0 ? "🔴" : s;                // 有做错的
+        if (qc > 0) {                            // 有题
+            s = "🟢"
+            if (qc_obj > 0) {                                // 客观题有题
+                // s = qc_obj === cc && ic === 0 ? "🟢" : s; // 客观题全部做对，没有做错；绿灯
+                s = qc_obj > cc ? "🔵" : s;                  // 客观题有待练习的题目；蓝灯
+                s = ic > 0 ? "🔴" : s;                       // 客观题有做错的；红灯
+            }
+            if (qc_sub > 0) {                                           // 主观题有题
+                // s = qc_sub === qc_sub_m && (s == "🟢") ? "🟢" : s;    // 客观题OK情况下，主观题全掌握，继续绿灯
+                s = qc_sub_n2d > 0 ? "🔴" : s;                          // 主观题有立刻要完成的；红灯
+            }
         }
         return (<span> {s} </span>);
     };
