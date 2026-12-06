@@ -54,7 +54,7 @@ export default function SidebarLite({
         // w-full / h-full：完全占满父容器；min-w-0 让它在父容器被压窄时能正常收缩
         <aside
             aria-label={title}
-            className="flex h-full w-full min-w-0 flex-col overflow-hidden py-1.5 bg-slate-100 text-slate-700"
+            className="flex h-full w-full min-w-0 flex-col overflow-hidden py-1.5 bg-[#252526] text-[#cccccc] "
         >
             <nav className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
                 <ul role="tree" className="space-y-px">
@@ -95,10 +95,8 @@ function TreeNode({ node, depth, expanded, toggle, selectedId, onSelect, renderC
                 style={{ paddingLeft: 8 + depth * 16 }} // 每层缩进 16px
                 className={`flex w-full cursor-pointer items-center gap-1 rounded py-1.5 pr-2 text-left text-sm focus-visible:outline focus-visible:outline-blue-500
                     ${isSelected
-                        ? "bg-blue-100 font-medium text-blue-800"
-                        : isBranch
-                            ? "font-medium text-slate-800 hover:bg-slate-200/70"
-                            : "hover:bg-slate-200/70"
+                        ? "bg-slate-400 font-medium text-blue-700"
+                        : isBranch ? "font-medium text-[#cccccc] hover:bg-slate-600/70" : "hover:bg-slate-600/70"
                     }`}
             >
 
