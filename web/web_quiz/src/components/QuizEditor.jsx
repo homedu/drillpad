@@ -1,10 +1,7 @@
-import path from "path";
 import { useState, useEffect } from "react";
-import { cn, joinUrl } from "../../../utils/utils.js"
+import { cn } from "../../../utils/utils.js"
 import "../../../utils/util_str.js";
-import { showWangEditorModal, makeUploadConfig } from "../utils/ShowWangEditorModal.jsx";
 import { showConfirmModal } from "../utils/ShowConfirmModal.jsx";
-import { showSimpleInputModal } from "../utils/ShowSimpleInputModal.jsx";
 import RichTextEditor from "../utils/RichTextEditor.jsx";
 import { styles as tw } from "./styles.js";
 import { ArrowIcon } from "../icons.js";
@@ -12,7 +9,7 @@ import { useNatsFetch } from "../../../service_net/useNatsFetch.js";
 import { useAlert } from "../utils/alert/useAlert.js";
 import { AlertBanner } from "../utils/alert/AlertBanner.jsx";
 import { QuizEditorTitle } from "./QuizTitle.jsx";
-import { IP_SERVER_UPLOAD } from "../../../config.js";
+import { QuizEditor_Group } from "./QuizEditor_Group.jsx";
 
 /**
  * QuestionUploadForm
@@ -24,7 +21,7 @@ import { IP_SERVER_UPLOAD } from "../../../config.js";
  *  - 清空按钮：重置所有输入
  */
 
-const MIN_OPTION_COUNT = 8;
+const MIN_OPTION_COUNT = 6;
 const MAX_OPTION_COUNT = 20;
 
 // 生成初始选项数组：[{ text: "", isCorrect: false }, ...]
@@ -40,11 +37,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
         delete_question,
         fetch_prevnext_qid,
         make_quiz,
-        save_group_ref,
-        fetch_group_ref,
-        list_group,
-        list_group_ref,
-        delete_group_ref,
     } = useNatsFetch();
 
     const isQuizReady = !!selectedQuiz && selectedQuiz?.trim() !== "";
@@ -52,13 +44,11 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [selectedQuestionType, setSelectedQuestionType] = useState('SS'); // 'SS', 'MS', 'FI', 'WR'
     const [QType, setQType] = useState({ SS: true, MS: false, FI: false, OPT: true, WR: false });
     const [questionCount, setQuestionCount] = useState(0);
+    const [subQuestionCount, setSubQuestionCount] = useState(0);
+    const [objQuestionCount, setObjQuestionCount] = useState(0);
     const [qid, setQid] = useState("");
     const [qnum, setQnum] = useState(0);
     const [group, setGroup] = useState("");
-    const [idxGrp, setIdxGrp] = useState("");
-    const [groupRef, setGroupRef] = useState("");
-    const [listGroup, setListGroup] = useState([]);
-    const [listGroupRef, setListGroupRef] = useState([]);
     const [question, setQuestion] = useState("");
     const [questionFieldType, setQuestionFieldType] = useState("TXT"); // "TXT" or "BIN"
     const [evalMode, setEvalMode] = useState("OBJ"); // "SUB", "OBJ"
@@ -68,6 +58,7 @@ export default function QuizEditor({ user, selectedQuiz }) {
     const [fillCount, setFillCount] = useState(0);
     const [skillStr, setSkillStr] = useState("");
     const [submitting, setSubmitting] = useState(false);
+    const [submittingTm, setSubmittingTm] = useState(0); // 提交后方便告知子组件
     const [keepQuestion, setKeepQuestion] = useState(false); // 提交后保留题目内容
     const [keepOptions, setKeepOptions] = useState(false); // 提交后保留选项内容
 
@@ -115,7 +106,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
         setQid("");
         setQnum(0);
         setGroup("");
-        setIdxGrp("");
         setQuestion("");
         setOptions(createEmptyOptions());
         setSkillStr("");
@@ -165,8 +155,9 @@ export default function QuizEditor({ user, selectedQuiz }) {
             resetForm();
             setQuestionCount(await count_qa(user, selectedQuiz, "question_count")); // update new question count
             setQid("");
+            setSubmittingTm(Date.now()); // tell <Other-Element/>
             await question_fetch(user, selectedQuiz, id, { question: !keepQuestion, option: !keepOptions }); // 提交后的刷新，某些字段需要清空，方便继续录入下一题
-            showAlert(`提交成功! 题目ID: ${id}`, "success")
+            showAlert(`提交成功! 题目ID: ${id}`, "success");
         } catch (err) {
             showAlert("提交失败!");
         } finally {
@@ -218,7 +209,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
                 setSelectedQuestionType(qType);
                 setGroup(qGroup);
-                setIdxGrp(qGroupIdx);
                 setSkillStr(qSkills.join("; "))
                 setQuestion(clearMap?.question ? "" : qText);
                 setQuestionFieldType(qFieldType || "TXT");
@@ -258,13 +248,23 @@ export default function QuizEditor({ user, selectedQuiz }) {
         }
     };
 
+    const updateQACount = async () => {
+        const qaCount = selectedQuiz ? await count_qa(user, selectedQuiz) : {
+            question_count: 0,
+            question_sub_count: 0,
+            question_obj_count: 0,
+        };
+        setQuestionCount(qaCount.question_count);
+        setSubQuestionCount(qaCount.question_sub_count);
+        setObjQuestionCount(qaCount.question_obj_count);
+        // console.log(`updateQACount: ${qaCount}`);
+    }
+
     // 更换不同的QUIZ，清空页面，刷新不同题库题数
     useEffect(() => {
         (async () => {
-            selectedQuiz && setQuestionCount(await count_qa(user, selectedQuiz, "question_count"))
-            selectedQuiz && setListGroup(await list_group(user, selectedQuiz))
-            selectedQuiz && setListGroupRef(await list_group_ref(user, selectedQuiz))
-            resetForm()
+            await updateQACount();
+            resetForm();
         })();
     }, [selectedQuiz]);
 
@@ -298,7 +298,6 @@ export default function QuizEditor({ user, selectedQuiz }) {
             setEvalMode("OBJ"); // 选择题只能是客观题
             setFillCount(0);    // 选择题的填空数量为 0
         }
-
         if (QType.FI) {
             const matches = question.match(/_{4,}/g);
             const n = matches ? matches.length : 0;
@@ -360,20 +359,18 @@ export default function QuizEditor({ user, selectedQuiz }) {
 
             <QuizEditorTitle
                 quiz={selectedQuiz}
-                questionCount={0}
-                objQuestionCount={0}
-                subQuestionCount={0}
-                groupCount={0}
+                questionCount={questionCount}
+                questionIdx={qnum}
+                objQuestionCount={objQuestionCount}
+                subQuestionCount={subQuestionCount}
+                groupCount={0} // {listGroup?.length}
+                groupRefCount={0} // {listGroupRef?.length}
             />
 
             {isQuizReady && (<div>
-
                 <div className="flex items-center gap-2 mt-5">
-
-                    <label className={cn(tw.label, "font-bold")}>序号 {qnum}/{questionCount}</label>
-
-                    <div className="flex items-center gap-2 ml-auto">
-                        <label className={cn(tw.label, "font-bold", "mr-1.5")}>搜索</label>
+                    <div className="flex items-center gap-2">
+                        <label className={cn(tw.label, "font-bold", "mr-1.5")}>查找</label>
                         <input
                             type="text"
                             value={qid}
@@ -394,151 +391,72 @@ export default function QuizEditor({ user, selectedQuiz }) {
                                 </button>
                             )
                         })}
-                        <button
-                            onClick={
-                                async () => {
-                                    if (await showConfirmModal({ title: "Deleting Question ?", text: `${qid}` })) {
-                                        await question_delete(user, selectedQuiz, qid)
-                                    }
-                                }
-                            }
-                            disabled={!selectedQuiz?.trim() || !qid.trim().isValidGuid()}
-                            className={cn(tw.button, tw.primaryButton, "bg-red-500", "ml-4 disabled:opacity-50 disabled:cursor-not-allowed")}
-                        >
-                            删除
-                        </button>
                     </div>
-                </div>
-
-                {/*  */}
-
-                <div className="flex items-center gap-6 mt-6">
-                    <div className="flex items-center gap-3">
-                        <label className={cn(tw.label, "font-bold")}>题型</label>
-                        <select
-                            value={selectedQuestionType}
-                            onChange={(e) => {
-                                setSelectedQuestionType(e.target.value)
-                                if (e.target.value === 'WR') { // 写作题肯定是主观题
-                                    setEvalMode("SUB")
-                                }
-                            }}
-                            disabled={connError || loading || !selectedQuiz?.trim()}
-                            className={cn(tw.input, "w-45 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
-                        >
-                            <>
-                                <option value='' disabled hidden>题型</option>
-                                <option value='SS'>单选题</option>
-                                <option value='MS'>多选题</option>
-                                <option value='FI'>填空题</option>
-                                <option value='WR'>写作题</option>
-                            </>
-                        </select>
-                    </div>
-                    <div className="flex flex-1 min-w-0 items-center">
-                        <label className={cn(tw.label, "shrink-0 font-bold mr-3 mt-0 mb-0")}>技能知识点</label>
-                        <input
-                            type="text"
-                            value={skillStr}
-                            disabled={!selectedQuiz?.trim()}
-                            className={cn(tw.input, "w-full disabled:opacity-50 disabled:cursor-not-allowed")}
-                            onChange={(e) => setSkillStr(e.target.value)}
-                            placeholder="分号(;)分隔多个技能知识点"
-                        />
-                    </div>
-                </div>
-
-                <div className="shrink-0 flex items-center gap-3 mt-5">
-                    <label className={cn(tw.label, "font-bold")}>类组</label>
-                    <select
-                        value={group}
-                        onChange={(e) => { setGroup(e.target.value) }}
-                        disabled={connError || loading || !selectedQuiz?.trim()}
-                        className={cn(tw.input, "w-75 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
-                    >
-                        <option value=''>选择题目组</option>
-                        <hr />
-                        {listGroup.sort().map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
-                        <hr />
-                        {listGroupRef.filter((gr) => !listGroup.includes(gr)).sort().map((gr) => (<option key={gr} value={gr}>{gr}</option>))}
-                    </select>
-
-                    {/* {!!idxGrp && <label className={cn(tw.label)}> 组内序号: {idxGrp}</label>} */}
-
-                    <button
-                        disabled={!selectedQuiz?.trim()}
-                        className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
-                        onClick={async () => {
-                            let grp = await showSimpleInputModal({ title: "新建题目组", label: "" });
-                            if (!grp) return
-                            // console.log(grp)
-                            grp = grp.replace(/[\s-]+/g, '-');
-                            if (listGroup.includes(grp) || listGroupRef.includes(grp)) {
-                                showAlert(`${grp} exists already`, "warning")
-                                return;
-                            }
-                            setGroup(grp);
-                            setListGroup([grp, ...listGroup]);
-                        }}
-                    >
-                        新建
-                    </button>
-
-                    <button onClick={async () => {
-                        const content = await fetch_group_ref(user, selectedQuiz, group)
-                        setGroupRef(content);
-
-                        const dir_image = path.join(user, selectedQuiz, "GC", group, "image");
-                        const dir_video = path.join(user, selectedQuiz, "GC", group, "video");
-                        const result = await showWangEditorModal({
-                            title: group,
-                            defaultValue: content,
-                            editorConfig: makeUploadConfig(joinUrl(IP_SERVER_UPLOAD), { dir_image, dir_video }),
-                        });
-                        if (result !== null) {
-                            setGroupRef(result.html);
-                            await save_group_ref(user, selectedQuiz, group, result.html);
-                        }
-                    }}
-                        disabled={!selectedQuiz?.trim() || !group.trim()}
-                        className={cn(tw.button, tw.primaryButton, "bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed")}
-                    >
-                        编辑
-                    </button>
 
                     <button
                         onClick={
                             async () => {
-                                if (await showConfirmModal({ title: "Deleting Group Reference ?", text: `${group}` })) {
-                                    if (listGroup.includes(group)) {
-                                        showAlert(`${group} 被引用中, 不能删除`, "warning")
-                                        return;
-                                    }
-                                    try {
-                                        await delete_group_ref(user, selectedQuiz, group);
-                                        setListGroupRef(listGroupRef.filter((gr) => gr !== group));
-                                        setGroup("");
-                                        setGroupRef("");
-                                        showAlert(`${group} 删除成功`, "success")
-                                    } catch (err) {
-                                        showAlert(`${group} 删除失败`, "error")
-                                    }
+                                if (await showConfirmModal({ title: "Deleting Question ?", text: `${qid}` })) {
+                                    await question_delete(user, selectedQuiz, qid)
                                 }
                             }
                         }
-                        disabled={!selectedQuiz?.trim() || !group.trim()}
-                        className={cn(tw.button, tw.primaryButton, "bg-red-500", "disabled:opacity-50 disabled:cursor-not-allowed")}
+                        disabled={!selectedQuiz?.trim() || !qid.trim().isValidGuid()}
+                        className={cn(tw.button, tw.primaryButton, "bg-red-500 ml-auto disabled:opacity-50 disabled:cursor-not-allowed")}
                     >
                         删除
                     </button>
-
-                    {/* test: show group ref content */}
-                    {/* <div
-                    className="border border-[#ccc] p-3 min-h-10"
-                    dangerouslySetInnerHTML={{ __html: groupRef }}
-                /> */}
-
                 </div>
+
+                {/*  */}
+
+                <div className="flex items-center gap-3 mt-6">
+                    <label className={cn(tw.label, "font-bold")}>题型</label>
+                    <select
+                        value={selectedQuestionType}
+                        onChange={(e) => {
+                            setSelectedQuestionType(e.target.value)
+                            if (e.target.value === 'WR') { // 写作题肯定是主观题
+                                setEvalMode("SUB")
+                            }
+                        }}
+                        disabled={connError || loading || !selectedQuiz?.trim()}
+                        className={cn(tw.input, "w-45 rounded-sm disabled:opacity-50 disabled:cursor-not-allowed")}
+                    >
+                        <>
+                            <option value='' disabled hidden>题型</option>
+                            <option value='SS'>单选题</option>
+                            <option value='MS'>多选题</option>
+                            <option value='FI'>填空题</option>
+                            <option value='WR'>写作题</option>
+                        </>
+                    </select>
+                </div>
+
+                <div className="flex items-center gap-3 mt-6">
+                    <label className={cn(tw.label, "shrink-0 font-bold mt-0 mb-0")}>技能</label>
+                    <input
+                        type="text"
+                        value={skillStr}
+                        disabled={!selectedQuiz?.trim()}
+                        className={cn(tw.input, "w-full disabled:opacity-50 disabled:cursor-not-allowed")}
+                        onChange={(e) => setSkillStr(e.target.value)}
+                        placeholder="分号(;)分隔多个技能知识点"
+                    />
+                </div>
+
+                <QuizEditor_Group
+                    user={user}
+                    quiz={selectedQuiz}
+                    group={group}
+                    setGroup={setGroup}
+                    onGroupNewOk={(msg) => { showAlert(msg, "success") }}
+                    onGroupDelOk={(msg) => { showAlert(msg, "success") }}
+                    onGroupNewFail={(msg) => { showAlert(msg, "warning") }}
+                    onGroupDelFail={(msg) => { showAlert(msg, "warning") }}
+                    onGroupDelFatal={(msg) => { showAlert(msg) }}
+                    sig_submit={submittingTm}
+                />
 
                 <div className="flex items-center mt-4">
                     <label className={cn(tw.label, "block font-bold")}>题目</label>

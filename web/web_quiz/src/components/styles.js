@@ -4,6 +4,8 @@ export const styles = {
 
     app: "p-[24px] font-[family-name:system-ui,-apple-system,sans-serif] max-w-[800px] m-auto",
 
+    container: "max-w-[800px] my-0 mx-auto p-[24px] font-[family-name:system-ui,-apple-system,sans-serif]",
+
     title: "text-[20px] font-semibold mb-[16px]",
 
     input: cn(
@@ -17,15 +19,11 @@ export const styles = {
         !canFetch && "cursor-not-allowed opacity-60",
     ),
 
-    container: "max-w-[800px] my-0 mx-auto p-[24px] font-[family-name:system-ui,-apple-system,sans-serif]",
-
     input: cn(
         "box-border w-45 h-10 align-middle text-sm mr-[5px] p-[5px] py-0",
         "inline-flex items-center justify-center",
         "leading-[normal]",
     ),
-
-    title: "text-[20px] font-semibold mb-[16px]",
 
     label: "text-[15px] font-medium mt-[8px] mb-[8px] text-[#374151]",
 

@@ -10,7 +10,7 @@ export function QuizPageTitle({
 }) {
     return (
         <div className="flex items-center justify-between gap-4 w-full">
-            <span className="italic uppercase font-bold text-lg text-olive-900 pl-4 pt-3">
+            <span className="italic uppercase font-bold text-xl text-olive-900 pl-12 pt-3">
                 {quiz?.part(-1) ?? "侧边栏选择题库进行题目练习"}
             </span>
             {quiz?.part(-1) && (
@@ -48,15 +48,20 @@ export function QuizPageTitle({
 
 export function QuizEditorTitle({
     quiz = "",
+    questionIdx = 0,
     questionCount = 0,
     objQuestionCount = 0,
     subQuestionCount = 0,
     groupCount = 0,
+    groupRefCount = 0,
 }) {
     return (
         <div className="flex items-center justify-between gap-4 w-full">
-            <span className="italic uppercase font-bold text-lg text-olive-900 pl-4 pt-3">
-                {quiz?.part(-1) ?? "侧边栏选择题库进行题目录入/编辑"}
+            <span className="italic uppercase font-bold text-xl text-olive-900 pl-12 pt-3">
+                {(() => {
+                    const q = quiz?.part(-1);
+                    return q?.trim() ? q + ` (${questionIdx})` : "侧边栏选择题库进行题目录入/编辑"
+                })()}
             </span>
             {quiz?.part(-1) && (
                 <table className="shrink-0 whitespace-nowrap border-collapse text-center">
@@ -67,6 +72,7 @@ export function QuizEditorTitle({
                             <th className="p-2">客观题</th>
                             <th className="p-2">主观题</th>
                             <th className="p-2">题目组</th>
+                            <th className="p-2">组引用</th>
                         </tr>
                     </thead>
                     <tbody className="text-sm">
@@ -76,6 +82,7 @@ export function QuizEditorTitle({
                             <td className="p-2 text-blue-600 font-bold">{objQuestionCount}</td>
                             <td className="p-2 text-green-600 font-bold">{subQuestionCount}</td>
                             <td className="p-2 text-red-600 font-bold">{groupCount}</td>
+                            <td className="p-2 text-red-600 font-bold">{groupRefCount}</td>
                         </tr>
                     </tbody>
                 </table>
