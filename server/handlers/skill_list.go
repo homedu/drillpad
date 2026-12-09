@@ -63,7 +63,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	// 非对象(如数组/数字)时,jq 取字段会失败 -> 两个值都为空
 	obj, _ := parsed.(map[string]any)
-	curUser := GetField(obj, "user") // TODO: 实际应从 token 中提取
+	user := GetField(obj, "user") // TODO: 实际应从 token 中提取
 	quiz := GetField(obj, "quiz")
 
 	if quiz == "" {
@@ -75,7 +75,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return resp, nil
 	}
 
-	if !SafeSegment(curUser) || !SafeSegment(quiz) {
+	if !SafeSegment(user) || !SafeSegment(quiz) {
 		resp := ToJSON(M{
 			"status": "fail",
 			"skills": []string{},
@@ -84,7 +84,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return resp, nil
 	}
 
-	quizFile := filepath.Join("..", "users", curUser, "quiz_bank", quiz+".tsv")
+	quizFile := filepath.Join("..", "users", user, "quiz_bank", quiz+".tsv")
 	if err := EnsureFile(quizFile); err != nil {
 		resp := ToJSON(M{
 			"status": "fail",
@@ -106,7 +106,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	var info string
 	if len(values) == 0 {
-		info = fmt.Sprintf("No data in quiz '%s' for user '%s'", quiz, curUser)
+		info = fmt.Sprintf("No SKILLS data in quiz '%s' for user '%s'", quiz, user)
 	} else {
 		info = fmt.Sprintf("%d distinct value(s) in column 'SKILLS'", len(values))
 	}

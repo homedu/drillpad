@@ -127,3 +127,86 @@ func EnsureFile(filePath string) error {
 	}
 	return f.Close()
 }
+
+// EnsureDir 验证路径合法性（Linux 平台）；若目录已存在则什么也不做，不存在则递归创建该目录。
+func EnsureDir(dirPath string) error {
+	// 1. 基础合法性校验：不能为空、不能含空字节
+	// 注意：与 EnsureFile 不同，目录路径允许以 "/" 结尾（如 "./logs/" 或 "/tmp/data/"）
+	if strings.TrimSpace(dirPath) == "" || strings.ContainsRune(dirPath, '\x00') {
+		return fmt.Errorf("invalid directory path: %q", dirPath)
+	}
+
+	// 2. 清理路径（会自动去掉末尾多余的 "/"，如 "./logs/" -> "logs"，根目录 "/" 保持 "/"）
+	cleaned := filepath.Clean(dirPath)
+
+	// 3. 检查目标路径当前状态
+	info, err := os.Stat(cleaned)
+	if err == nil {
+		// 路径已存在：如果是普通文件而非目录，必须报错；如果已是目录，什么也不做
+		if !info.IsDir() {
+			return fmt.Errorf("path %q already exists as a file, not a directory", dirPath)
+		}
+		return nil
+	}
+
+	// 如果发生非“路径不存在”的其他系统错误（如权限不足、路径中间某段已是普通文件等）
+	if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+
+	// 4. 目录不存在，递归创建（包括所有缺失的父目录）
+	return os.MkdirAll(cleaned, 0755)
+}
+
+// RequireFile 验证路径合法性（Linux 平台）；要求目标必须是已存在的文件，否则报错。
+func RequireFile(filePath string) error {
+	// 1. 基础合法性校验：不能为空、不能含空字节、不能以 "/" 结尾（目录特征）
+	if strings.TrimSpace(filePath) == "" ||
+		strings.ContainsRune(filePath, '\x00') ||
+		strings.HasSuffix(filePath, "/") {
+		return fmt.Errorf("invalid file path: %q", filePath)
+	}
+
+	// 2. 清理路径并排除 "."、".." 等纯目录指向
+	cleaned := filepath.Clean(filePath)
+	if cleaned == "." || cleaned == ".." || strings.HasSuffix(cleaned, "/..") {
+		return fmt.Errorf("invalid file path: %q", filePath)
+	}
+
+	// 3. 检查目标是否存在（不存在或有权限等系统错误时直接返回错误）
+	info, err := os.Stat(cleaned)
+	if err != nil {
+		return err
+	}
+
+	// 4. 必须为文件，不能是目录
+	if info.IsDir() {
+		return fmt.Errorf("path %q exists, but it is a directory, not a file", filePath)
+	}
+
+	return nil
+}
+
+// RequireDir 验证路径合法性（Linux 平台）；要求目标必须是已存在的目录，否则报错。
+func RequireDir(dirPath string) error {
+	// 1. 基础合法性校验：不能为空、不能含空字节
+	if strings.TrimSpace(dirPath) == "" || strings.ContainsRune(dirPath, '\x00') {
+		return fmt.Errorf("invalid directory path: %q", dirPath)
+	}
+
+	// 2. 清理路径
+	cleaned := filepath.Clean(dirPath)
+
+	// 3. 检查目标是否存在（不存在或有权限等系统错误时直接返回错误）
+	info, err := os.Stat(cleaned)
+	if err != nil {
+		return err
+	}
+
+	// 4. 必须为目录，不能是普通文件
+	if !info.IsDir() {
+		return fmt.Errorf("path %q exists, but it is a file, not a directory", dirPath)
+	}
+
+	return nil
+}

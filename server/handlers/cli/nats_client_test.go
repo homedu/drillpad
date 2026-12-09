@@ -24,6 +24,7 @@ func TestAsNatsClient(t *testing.T) {
 	demoList := []func(*nats.Conn){
 		demo_user_list,
 		demo_skill_list,
+		demo_quiz_new,
 	}
 
 	for i, demo := range demoList {
@@ -70,6 +71,22 @@ func demo_skill_list(nc *nats.Conn) {
 		json.Unmarshal(resp.Data, &data)
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["skills"])
+		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_quiz_new(nc *nats.Conn) {
+	resp, err := nc.Request("quiz-new", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "wordly-wise-5",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data map[string]any
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
 	}
 }

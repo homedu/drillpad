@@ -46,3 +46,25 @@ func TestSkillList(t *testing.T) {
 		}
 	}
 }
+
+func TestQuizNew(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(map[string]any{
+		"user": "qmiao",
+		"quiz": "wordly-wise-5",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuizNew(context.TODO(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r map[string]any
+	json.Unmarshal(resp, &r)
+
+	t.Log(r["status"], "--", r["info"], "--", r["time"])
+}

@@ -40,6 +40,7 @@ func main() {
 
 	must(mgr.Register("user-check", 8, handlers.UserCheck))
 	must(mgr.Register("skill-list", 8, handlers.SkillList))
+	must(mgr.Register("quiz-new", 8, handlers.QuizNew))
 
 	//////////////////////////////////////////////////////////////
 
@@ -57,10 +58,13 @@ func main() {
 
 	TOPICS, err := AnysToStrings(slices.Collect(maps.Values(raw)))
 	if !EqualIgnoreOrder(TOPICS, mgr.Subjects()) {
-		d := Difference(TOPICS, mgr.Subjects())
-		b, _ := json.MarshalIndent(d, "", "  ")
-		fmt.Printf("没有注册的TOPIC: %v", string(b))
-		// return
+		d1 := Difference(TOPICS, mgr.Subjects())
+		b1, _ := json.MarshalIndent(d1, "", "  ")
+		fmt.Printf("没有注册的TOPIC: %v\n", string(b1))
+
+		d2 := Difference(mgr.Subjects(), TOPICS)
+		b2, _ := json.MarshalIndent(d2, "", "  ")
+		fmt.Printf("无效(不会被使用的)TOPIC: %v\n", string(b2))
 	}
 
 	// fmt.Println("All Subjects:", mgr.Subjects())
