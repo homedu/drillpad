@@ -158,6 +158,14 @@ export class GroupRefListError extends Error {
     }
 }
 
+export class SkillListError extends Error {
+    constructor(message, stage, options = {}) {
+        super(message, options);
+        this.name = "SkillListError";
+        this.stage = stage;
+    }
+}
+
 export class QuizFetchError extends Error {
     constructor(message, stage, options = {}) {
         super(message, options);

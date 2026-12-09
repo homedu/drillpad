@@ -42,7 +42,7 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     # 按首次出现顺序输出该列的不重复值
     mapfile -t VALUES < <(
     awk -F '\t' -v c="${GRP_COL_NO}" '
-        sub(/\r$/, "")
+        { sub(/\r$/, "") }
         NF >= c && $c != "" && !($c in seen) { seen[$c] = 1; print $c }
     ' "${QUIZ_FILE}"
     )

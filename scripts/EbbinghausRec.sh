@@ -85,7 +85,7 @@ scan_file() {
 
     # 用 { ...; } 9>lockfile 的形式持锁：块结束时 fd 9 自动关闭，
     # 且打开锁文件失败（如无权限）时只会让本文件失败，不会让整个脚本退出
-    local LOCK_FILE="$d/rec.lock"; # echo "${LOCK_FILE} --- Ebbinghaus" >> debug.txt
+    local LOCK_FILE="$d/rec.lock";
     _LOCKS["${LOCK_FILE}"]=1
     {
         flock -w 5 9 || {

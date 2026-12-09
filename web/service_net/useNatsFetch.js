@@ -614,6 +614,32 @@ export function useNatsFetch() {
         }
     }, [])
 
+    const list_skill = useCallback(async (user, quiz) => {
+        const payload = {
+            user,
+            quiz
+        }
+        setLoading(true);
+        try {
+            const result = await reqNATS(TOPIC.T_SKILL_LIST, payload, { timeout: 10000 });
+            if (result === null || !result.status || !Object.hasOwn(result, 'skills')) {
+                throw new NatsResponseParseError(
+                    "响应中缺少 status 或 skills 字段",
+                    JSON.stringify(result)
+                );
+            }
+            return result.skills;
+        } catch (err) {
+            throw new QDPErr.SkillListError(
+                `获取技能列表失败: ${describeError(err)}`,
+                "request",
+                { cause: err }
+            );
+        } finally {
+            setLoading(false);
+        }
+    }, [])
+
     const list_group_ref = useCallback(async (user, quiz) => {
         const payload = {
             user,
@@ -659,6 +685,7 @@ export function useNatsFetch() {
         fetch_group_ref,
         list_group,
         list_group_ref,
+        list_skill,
         delete_group_ref,
         fetch_question_note,
         save_question_note

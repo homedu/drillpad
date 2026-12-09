@@ -33,7 +33,7 @@ EOF
     sshpass -e rsync -av --inplace ./web/service_upload/svr-upload "${REMOTE}":"${REMOTE_ROOT}"/service_upload/
 
     sshpass -e ssh -o StrictHostKeyChecking=no "${REMOTE}" << EOF
-        cd "${REMOTE_ROOT}"/scripts/deploy && ./Start-Services.sh --upload-server && systemctl restart caddy
+        cd "${REMOTE_ROOT}"/scripts/deploy && ./Start-Services.sh --upload-server -ebhs && systemctl restart caddy
 EOF
 
 }

@@ -26,7 +26,24 @@ defer_trap 'unset __ALLOWED_BY_START_SERVICES__' EXIT
 # ============================================================================
 
 UPLOAD_SERVER=false
-[[ "$1" == "--upload-server" || "$1" == "-us" ]] && UPLOAD_SERVER=true
+EBHS=false
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --upload-server|-us)
+            UPLOAD_SERVER=true
+            shift
+        ;;
+        --ebbinghaus|-ebhs)
+            EBHS=true
+            shift
+        ;;
+        *)
+            echo "未知参数: $1"
+            exit 1
+        ;;
+    esac
+done
 
 SESSION_NAME="qdp-services"
 
@@ -35,25 +52,25 @@ NATS_PORT=4222 # NATS 默认客户端端口，根据 conf 文件修改
 NATS_WS_PORT=9222 # NATS WS 端口，根据 conf 文件修改
 
 check_port "${NATS_PORT}" || {
-    echo "❌ 请先释放端口 ${NATS_PORT} 后再运行本脚本，或者修改脚本中的 NATS_PORT 变量" >&2
+    echo "❌ 先释放端口 ${NATS_PORT} 后再运行本脚本，或者修改脚本中的 NATS_PORT 变量" >&2
     exit 1
 }
 check_port "${NATS_WS_PORT}" || {
-    echo "❌ 请先释放端口 ${NATS_WS_PORT} 后再运行本脚本，或者修改脚本中的 NATS_WS_PORT 变量" >&2
+    echo "❌ 先释放端口 ${NATS_WS_PORT} 后再运行本脚本，或者修改脚本中的 NATS_WS_PORT 变量" >&2
     exit 1
 }
 
 # 窗口名 -> 启动命令 (使用普通数组，保证顺序，兼容性更好)
 WINDOW_NAMES=(
 "nats-server"
-"ebbinghaus"
 )
+[[ "${EBHS}" == "true" ]] && WINDOW_NAMES+=("ebbinghaus")
 [[ "${UPLOAD_SERVER}" == "true" ]] && WINDOW_NAMES+=("upload-server")
 
 WINDOW_CMDS=(
 "nats-server -c ${CONFIG_PATH}"
-"../EbbinghausRec.sh ../users/ 30"  # running *.sh with PWD step into its file directory, args should be relative to *.sh
 )
+[[ "${EBHS}" == "true" ]] && WINDOW_CMDS+=("../EbbinghausRec.sh ../users/ 30") # running *.sh with PWD step into its file directory, args should be relative to *.sh
 [[ "${UPLOAD_SERVER}" == "true" ]] && WINDOW_CMDS+=("../../service_upload/svr-upload ../../uploads/")
 
 echo "正在检查 tmux 会话..."
@@ -115,25 +132,32 @@ if [[ -n "${PID}" ]]; then
     fi
 else
     echo "❌ [nats-server] 错误: 未找到 nats-server 进程，启动失败。"
+    exit 1
 fi
 
 # ---------------------------------------------------------------------------
 # 检查 EbbinghausRec
 # ---------------------------------------------------------------------------
-PID=$(pgrep -f "EbbinghausRec")
-PID=$(printf '%s' "${PID}" | tr '\n' ' ' | tr -s ' ')
+[[ "${EBHS}" == "true" ]] && {
 
-if [[ -n "${PID}" ]]; then
-    echo "✅ [EbbinghausRec] 进程检查: EbbinghausRec.sh 响应服务已成功启动并正在运行! (PID: ${PID})"
-else
-    echo "❌ [EbbinghausRec] 错误: 未找到 EbbinghausRec 进程，启动可能失败了。"
-    echo "   原因分析: 可能是 './EbbinghausRec.sh' 找不到/没有执行权限。"
-fi
+    PID=$(pgrep -f "EbbinghausRec")
+    PID=$(printf '%s' "${PID}" | tr '\n' ' ' | tr -s ' ')
 
+    if [[ -n "${PID}" ]]; then
+        echo "✅ [EbbinghausRec] 进程检查: EbbinghausRec.sh 响应服务已成功启动并正在运行! (PID: ${PID})"
+    else
+        echo "❌ [EbbinghausRec] 错误: 未找到 EbbinghausRec 进程，启动可能失败了。"
+        echo "   原因分析: 可能是 './EbbinghausRec.sh' 找不到/没有执行权限。"
+        exit 1
+    fi
+
+}
+
+# ---------------------------------------------------------------------------
+# 检查 svr-upload
+# ---------------------------------------------------------------------------
 [[ "${UPLOAD_SERVER}" == "true" ]] && {
-    # ---------------------------------------------------------------------------
-    # 检查 svr-upload
-    # ---------------------------------------------------------------------------
+
     PID=$(pgrep -f "svr-upload")
     PID=$(printf '%s' "${PID}" | tr '\n' ' ' | tr -s ' ')
 
@@ -141,7 +165,8 @@ fi
         echo "✅ [svr-upload] 进程检查: svr-upload 响应服务已成功启动并正在运行! (PID: ${PID})"
     else
         echo "❌ [svr-upload] 错误: 未找到 svr-upload 进程，启动可能失败了。"
-        echo "   原因分析: 可能是 svr-upload 找不到/没有执行权限。"
+        echo "   原因分析: 可能是 svr-upload 找不到/没有执行权限, (本地调试使用bun dev, 不使用svr-upload进程)。"
+        exit 1
     fi
 }
 

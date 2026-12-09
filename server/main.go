@@ -1,0 +1,88 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"log"
+	"maps"
+	"os"
+	"os/signal"
+	"slices"
+	"syscall"
+	"time"
+
+	natsmgr "github.com/homedu/nats-service-manager"
+	"github.com/homedu/quiz-drill-pad/server/handlers"
+	. "github.com/homedu/quiz-drill-pad/server/utils"
+	"github.com/nats-io/nats.go"
+)
+
+func must(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func main() {
+	nc, err := nats.Connect("localhost:4222",
+		nats.Name("qdp-service"),
+		nats.MaxReconnects(-1),
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer nc.Close()
+
+	mgr := natsmgr.NewManager(nc)
+
+	//////////////////////////////////////////////////////////////
+
+	must(mgr.Register("user-check", 8, handlers.UserCheck))
+	must(mgr.Register("skill-list", 8, handlers.SkillList))
+
+	//////////////////////////////////////////////////////////////
+
+	topic, err := os.ReadFile("../config/topic.json")
+	if err != nil {
+		fmt.Println("读取config/topic.json文件失败:", err)
+		return
+	}
+
+	var raw map[string]any
+	if err := json.Unmarshal(topic, &raw); err != nil {
+		fmt.Println("解析文件失败:", err)
+		return
+	}
+
+	TOPICS, err := AnysToStrings(slices.Collect(maps.Values(raw)))
+	if !EqualIgnoreOrder(TOPICS, mgr.Subjects()) {
+		d := Difference(TOPICS, mgr.Subjects())
+		b, _ := json.MarshalIndent(d, "", "  ")
+		fmt.Printf("没有注册的TOPIC: %v", string(b))
+		// return
+	}
+
+	// fmt.Println("All Subjects:", mgr.Subjects())
+	// log.Println("registered subjects:", mgr.Subjects())
+
+	//////////////////////////////////////////////////////////////
+
+	if err := mgr.Start(); err != nil {
+		log.Fatal(err)
+	}
+	log.Println("service started")
+
+	// 等待退出信号
+	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	<-sigCtx.Done()
+
+	// 优雅关闭：最多等 15 秒
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	if err := mgr.Close(ctx); err != nil {
+		log.Printf("shutdown: %v", err)
+	}
+	log.Printf("stats: %+v", mgr.Stats())
+}

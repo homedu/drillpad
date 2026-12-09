@@ -23,5 +23,6 @@
     "T_GROUP_REF_DELETE": "group-ref-delete",
     "T_GROUPS_REF_FETCH": "groups-ref-fetch",
     "T_GROUP_REF_LIST": "group-ref-list",
-    "T_GROUP_LIST": "group-list"
+    "T_GROUP_LIST": "group-list",
+    "T_SKILL_LIST": "skill-list"
 }

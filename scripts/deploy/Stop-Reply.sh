@@ -68,6 +68,7 @@ SERVICES=(
 "${T_GROUPS_REF_FETCH}"
 "${T_GROUP_REF_LIST}"
 "${T_GROUP_LIST}"
+"${T_SKILL_LIST}"
 )
 
 parse() {
