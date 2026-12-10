@@ -26,6 +26,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_skill_list,
 		demo_quiz_new,
 		demo_quiz_make,
+		demo_quiz_list,
 	}
 
 	for i, demo := range demoList {
@@ -127,5 +128,14 @@ func demo_quiz_make(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_quiz_list(nc *nats.Conn) {
+	resp, err := nc.Request("quiz-list", []byte("qmiao"), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		log.Printf("echo reply: %v", string(resp.Data))
 	}
 }

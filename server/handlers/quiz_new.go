@@ -20,7 +20,7 @@ func QuizNew(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"time":   now,
 			"info":   err.Error(),
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	resp := ToJSON(M{

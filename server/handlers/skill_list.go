@@ -56,7 +56,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"skills": []string{},
 			"info":   err.Error(),
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	values, err := extractSkills(quizFile)
@@ -66,7 +66,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"skills": []string{},
 			"info":   "quiz-file read error",
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	var info string
@@ -75,7 +75,6 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	} else {
 		info = fmt.Sprintf("%d distinct value(s) in column 'SKILLS'", len(values))
 	}
-
 	resp := ToJSON(M{
 		"status": "success",
 		"skills": values,

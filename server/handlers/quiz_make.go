@@ -196,7 +196,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"time":   now,
 			"info":   err.Error(),
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	qid := GetField(obj, "question_id")
@@ -212,7 +212,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 				"time":        now,
 				"info":        fmt.Sprintf("Question ID [%s] is invalid GUID", qid),
 			})
-			return resp, nil
+			return resp, err
 		}
 		q.ID = qid
 	}
@@ -237,7 +237,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"time":        now,
 			"info":        err.Error(),
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	if _, err := GroupSortTSV(quiz_file, 3, 4, true); err != nil {
@@ -248,7 +248,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"time":        now,
 			"info":        err.Error(),
 		})
-		return resp, nil
+		return resp, err
 	}
 
 	resp := ToJSON(M{

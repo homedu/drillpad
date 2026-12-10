@@ -18,6 +18,16 @@ func TestUserCheck(t *testing.T) {
 	t.Logf("==> %s", string(r))
 }
 
+func TestQuizList(t *testing.T) {
+	t.Chdir("..")
+	r, err := QuizList(t.Context(), &nats.Msg{Data: []byte("qmiao")})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Logf("==> %s", string(r))
+}
+
 func TestSkillList(t *testing.T) {
 	t.Chdir("..")
 	data, err := json.Marshal(map[string]any{

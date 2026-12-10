@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type M map[string]any
@@ -244,6 +246,78 @@ func ListSubDirs(dir string) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
+}
+
+// ListSubFiles 返回 dir 下一级的文件名(不含子目录,不递归),按字节序排序。
+// exts 为可选的扩展名过滤,可传多个,例如 ".tsv", "txt";
+// 不提供时返回全部文件。扩展名匹配不区分大小写,前导的点可写可不写。
+func ListSubFiles(dir string, trimExts bool, exts ...string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+
+	// 规范化扩展名:统一为小写并带前导点,空串忽略
+	extSet := make(map[string]struct{}, len(exts))
+	for _, ext := range exts {
+		ext = strings.ToLower(strings.TrimSpace(ext))
+		if ext == "" {
+			continue
+		}
+		if !strings.HasPrefix(ext, ".") {
+			ext = "." + ext
+		}
+		extSet[ext] = struct{}{}
+	}
+
+	var names []string
+	for _, e := range entries {
+		if e.IsDir() {
+			continue
+		}
+		// 排除符号链接指向目录的情况
+		if e.Type()&os.ModeSymlink != 0 {
+			if fi, err := os.Stat(filepath.Join(dir, e.Name())); err != nil || fi.IsDir() {
+				continue
+			}
+		}
+		if len(extSet) > 0 {
+			if _, ok := extSet[strings.ToLower(filepath.Ext(e.Name()))]; !ok {
+				continue
+			}
+		}
+		names = append(names, e.Name())
+	}
+	sort.Strings(names)
+
+	// 返回前统一处理:按需去掉扩展名
+	if trimExts {
+		for i, n := range names {
+			names[i] = strings.TrimSuffix(n, filepath.Ext(n))
+		}
+	}
+
+	return names, nil
+}
+
+// IsReadableScalar 判断 data 是否为人眼可读的标量文本:
+// 合法 UTF-8、非空、无控制字符(允许 \t \r \n)、且不是 JSON 对象/数组。
+func IsReadableScalar(data []byte) bool {
+	trimmed := bytes.TrimSpace(data)
+	if len(trimmed) == 0 || !utf8.Valid(trimmed) {
+		return false
+	}
+	// 以 { 或 [ 开头视为复合结构,不是 scalar。
+	// 不再调用 json.Valid:这类文本即使不是严格合法 JSON,也不像"简单值"。
+	if c := trimmed[0]; c == '{' || c == '[' {
+		return false
+	}
+	for _, r := range string(trimmed) {
+		if unicode.IsControl(r) && r != '\n' && r != '\r' && r != '\t' {
+			return false
+		}
+	}
+	return true
 }
 
 // GroupSortTSV 调用 Miller (mlr) 处理无表头 TSV:
