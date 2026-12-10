@@ -3,34 +3,17 @@ package handlers
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"slices"
-	"sort"
 	"strconv"
 
+	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
-
-// listSubDirs 返回 dir 下的一级子目录名,按字节序排序
-func listSubDirs(dir string) ([]string, error) {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return nil, err
-	}
-	var names []string
-	for _, e := range entries {
-		if e.IsDir() {
-			names = append(names, e.Name())
-		}
-	}
-	sort.Strings(names)
-	return names, nil
-}
 
 func UserCheck(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	CHECK_USER := string(msg.Data)
 	DIR_USERS := "../users"
-	users, err := listSubDirs(DIR_USERS)
+	users, err := ListSubDirs(DIR_USERS)
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +22,7 @@ func UserCheck(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		return []byte(data), nil
+		return data, nil
 	}
 	return []byte(strconv.FormatBool(slices.Contains(users, CHECK_USER))), nil
 }

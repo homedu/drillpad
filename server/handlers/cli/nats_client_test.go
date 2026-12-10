@@ -25,6 +25,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_user_list,
 		demo_skill_list,
 		demo_quiz_new,
+		demo_quiz_make,
 	}
 
 	for i, demo := range demoList {
@@ -79,6 +80,44 @@ func demo_quiz_new(nc *nats.Conn) {
 	resp, err := nc.Request("quiz-new", ToJSON(M{
 		"user": "qmiao",
 		"quiz": "wordly-wise-5",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data map[string]any
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_quiz_make(nc *nats.Conn) {
+	resp, err := nc.Request("quiz-make", ToJSON(M{
+		"user":          "qmiao",
+		"quiz":          "AZ-900",
+		"question_id":   "cc076457-9775-409c-bb7c-daef96ba5f08",
+		"question_type": "SS",
+		"group":         "GROUP",
+		"group_idx":     "1",
+		"question":      "What are the cities in \"Europe\"? \\n This is a new line",
+		"options": []string{
+			"PARIS",
+			"LONDON",
+			"BERLIN",
+			"MADRID",
+		},
+		"answers": []string{
+			"Paris",
+		},
+		"skills": []string{
+			"Synonyms & Word Meaning",
+			"Perimeter & Area",
+		},
+		"ref_id":    "",
+		"prev_id":   "",
+		"next_id":   "",
+		"prompt_id": "",
 	}), time.Second)
 	if err != nil {
 		log.Printf("echo: %v", err)

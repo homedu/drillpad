@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"context"
 	"encoding/json"
 	"testing"
 
@@ -11,7 +10,7 @@ import (
 // TestUserCheck 函数名必须以 Test 开头，首字母大写
 func TestUserCheck(t *testing.T) {
 	t.Chdir("..")
-	r, err := UserCheck(context.TODO(), &nats.Msg{Data: []byte("*USER-LIST*")})
+	r, err := UserCheck(t.Context(), &nats.Msg{Data: []byte("*USER-LIST*")})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
@@ -29,7 +28,7 @@ func TestSkillList(t *testing.T) {
 		panic(err)
 	}
 
-	resp, err := SkillList(context.TODO(), &nats.Msg{Data: data})
+	resp, err := SkillList(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
@@ -57,7 +56,7 @@ func TestQuizNew(t *testing.T) {
 		panic(err)
 	}
 
-	resp, err := QuizNew(context.TODO(), &nats.Msg{Data: data})
+	resp, err := QuizNew(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
@@ -65,6 +64,48 @@ func TestQuizNew(t *testing.T) {
 
 	var r map[string]any
 	json.Unmarshal(resp, &r)
-
 	t.Log(r["status"], "--", r["info"], "--", r["time"])
+}
+
+func TestQuizMake(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(map[string]any{
+		"user":          "qmiao",
+		"quiz":          "AZ-900",
+		"question_id":   "",
+		"question_type": "SS",
+		"group":         "GROUP-A",
+		"group_idx":     "1",
+		"question":      "What are the cities in \"Europe\"? \\n This is a new line",
+		"options": []string{
+			"PARIS",
+			"LONDON",
+			"BERLIN",
+			"MADRID",
+		},
+		"answers": []string{
+			"Paris",
+		},
+		"skills": []string{
+			"Synonyms & Word Meaning",
+			"Perimeter & Area",
+		},
+		"ref_id":    "",
+		"prev_id":   "",
+		"next_id":   "",
+		"prompt_id": "",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuizMake(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r map[string]any
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %s -- %s -- %s -- %s", r["status"], r["action"], r["question_id"], r["time"], r["info"])
 }

@@ -1,13 +1,16 @@
 package utils
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -67,23 +70,39 @@ func Difference[S ~[]E, E comparable](a, b S) S {
 	return diff
 }
 
-func GetField(obj map[string]any, key string) string {
+// 可选的第三个参数 def:当取值结果为空串时,返回 def;未提供则返回空串(行为不变)。
+//
+// 用法:
+//   GetField(obj, "user")            // 缺失 -> ""
+//   GetField(obj, "user", "guest")   // 缺失/null/false/空串 -> "guest"
+func GetField(obj map[string]any, key string, def ...string) string {
+	val := ""
 	switch v := obj[key].(type) {
 	case nil:
-		return ""
+		// 缺失或 null -> ""
 	case bool:
-		if !v {
-			return ""
+		if v {
+			val = "true"
 		}
-		return "true"
 	case string:
-		return v
+		val = v
 	case float64:
-		return strconv.FormatFloat(v, 'f', -1, 64)
+		val = strconv.FormatFloat(v, 'f', -1, 64)
+	case []any:
+		var ss []string
+		for _, e := range v {
+			b, _ := json.Marshal(e)
+			ss = append(ss, strings.Trim(string(b), "\""))
+		}
+		val = strings.Join(ss, "\t")
 	default:
 		b, _ := json.Marshal(v)
-		return string(b)
+		val = string(b)
 	}
+	if val == "" && len(def) > 0 {
+		return def[0]
+	}
+	return val
 }
 
 func SafeSegment(s string) bool {
@@ -209,4 +228,79 @@ func RequireDir(dirPath string) error {
 	}
 
 	return nil
+}
+
+// ListSubDirs 返回 dir 下的一级子目录名,按字节序排序
+func ListSubDirs(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	var names []string
+	for _, e := range entries {
+		if e.IsDir() {
+			names = append(names, e.Name())
+		}
+	}
+	sort.Strings(names)
+	return names, nil
+}
+
+// GroupSortTSV 调用 Miller (mlr) 处理无表头 TSV:
+//   - 按 groupCol 列的内容分组(同组记录相邻)
+//   - 组内按 sortCol 列的数值升序排序
+//
+// filePath: TSV 文件路径(无表头)
+// groupCol: 分组列序号,从 1 开始
+// sortCol:  组内排序依据列序号,从 1 开始
+// inPlace:  true  -> 就地修改原文件(mlr -I),返回的 rows 为 nil
+//           false -> 不改动原文件,返回排序后的行
+func GroupSortTSV(filePath string, groupCol, sortCol int, inPlace bool) ([][]string, error) {
+	if groupCol < 1 || sortCol < 1 {
+		return nil, fmt.Errorf("列序号必须 >= 1 (groupCol=%d, sortCol=%d)", groupCol, sortCol)
+	}
+	if _, err := exec.LookPath("mlr"); err != nil {
+		return nil, fmt.Errorf("未找到 mlr,请先安装 Miller: %w", err)
+	}
+
+	args := make([]string, 0, 10)
+	if inPlace {
+		args = append(args, "-I") // 主选项,必须放在动词(sort)之前
+	}
+	args = append(args,
+		"--tsv",
+		"--implicit-tsv-header",
+		"--allow-ragged-csv-input", // 允许各行列数不一致
+		"--headerless-tsv-output",
+		"sort",
+		"-f", strconv.Itoa(groupCol),
+		"-nf", strconv.Itoa(sortCol),
+		filePath,
+	)
+
+	cmd := exec.Command("mlr", args...)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	if err := cmd.Run(); err != nil {
+		return nil, fmt.Errorf("mlr 执行失败: %w, stderr: %s", err, strings.TrimSpace(stderr.String()))
+	}
+
+	// 就地模式:结果已写回原文件,stdout 为空
+	if inPlace {
+		return nil, nil
+	}
+
+	out := strings.TrimRight(stdout.String(), "\r\n")
+	if out == "" {
+		return nil, nil
+	}
+
+	lines := strings.Split(out, "\n")
+	rows := make([][]string, 0, len(lines))
+	for _, line := range lines {
+		rows = append(rows, strings.Split(strings.TrimRight(line, "\r"), "\t"))
+	}
+	return rows, nil
 }

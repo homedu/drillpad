@@ -3,10 +3,8 @@ package handlers
 import (
 	"bufio"
 	"context"
-	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"strings"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
@@ -51,45 +49,12 @@ func extractSkills(path string) ([]string, error) {
 
 func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
-	var parsed any
-	if err := json.Unmarshal(msg.Data, &parsed); err != nil || parsed == nil || parsed == false {
+	_, user, _, quiz, quizFile, err := validateUserQuiz(msg.Data, true, false)
+	if err != nil {
 		resp := ToJSON(M{
 			"status": "fail",
 			"skills": []string{},
-			"info":   "Accept JSON with 'user', 'quiz' fields",
-		})
-		return resp, nil
-	}
-
-	// 非对象(如数组/数字)时,jq 取字段会失败 -> 两个值都为空
-	obj, _ := parsed.(map[string]any)
-	user := GetField(obj, "user") // TODO: 实际应从 token 中提取
-	quiz := GetField(obj, "quiz")
-
-	if quiz == "" {
-		resp := ToJSON(M{
-			"status": "success",
-			"skills": []string{},
-			"info":   "",
-		})
-		return resp, nil
-	}
-
-	if !SafeSegment(user) || !SafeSegment(quiz) {
-		resp := ToJSON(M{
-			"status": "fail",
-			"skills": []string{},
-			"info":   "invalid user or quiz name",
-		})
-		return resp, nil
-	}
-
-	quizFile := filepath.Join("..", "users", user, "quiz_bank", quiz+".tsv")
-	if err := EnsureFile(quizFile); err != nil {
-		resp := ToJSON(M{
-			"status": "fail",
-			"skills": []string{},
-			"info":   "quiz-file fetch error",
+			"info":   err.Error(),
 		})
 		return resp, nil
 	}

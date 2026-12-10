@@ -41,6 +41,7 @@ func main() {
 	must(mgr.Register("user-check", 8, handlers.UserCheck))
 	must(mgr.Register("skill-list", 8, handlers.SkillList))
 	must(mgr.Register("quiz-new", 8, handlers.QuizNew))
+	must(mgr.Register("quiz-make", 8, handlers.QuizMake))
 
 	//////////////////////////////////////////////////////////////
 
