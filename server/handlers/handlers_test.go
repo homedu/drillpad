@@ -61,7 +61,7 @@ func TestQuizNew(t *testing.T) {
 	t.Chdir("..")
 	data, err := json.Marshal(M{
 		"user": "qmiao",
-		"quiz": "wordly-wise-5",
+		"quiz": "English/Writing/write-3",
 	})
 	if err != nil {
 		panic(err)
@@ -126,13 +126,34 @@ func TestQuizFetch(t *testing.T) {
 	data, err := json.Marshal(M{
 		"user":  "qmiao",
 		"quiz":  "AZ-900",
-		"count": "1",
+		"count": 1,
 	})
 	if err != nil {
 		panic(err)
 	}
 
 	resp, err := QuizFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %s -- %s -- %s", r["status"], r["path"], r["time"], r["info"])
+}
+
+func TestQuizDelete(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "qmiao",
+		"quiz": "English/Writing/write-1",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuizDelete(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return

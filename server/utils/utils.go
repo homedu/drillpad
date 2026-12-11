@@ -118,7 +118,20 @@ func GetField(obj map[string]any, key string, def ...string) string {
 }
 
 func SafeSegment(s string) bool {
-	return s != "" && s != "." && s != ".." && !strings.ContainsAny(s, `/\`)
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return false
+	}
+	if s == "." || s == ".." {
+		return false
+	}
+	if strings.HasPrefix(s, `/`) {
+		return false
+	}
+	if strings.HasPrefix(s, ".") && strings.ContainsAny(s, `/\`) {
+		return false
+	}
+	return true
 }
 
 func EnsureFile(filePath string) error {

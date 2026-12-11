@@ -49,7 +49,7 @@ func extractSkills(path string) ([]string, error) {
 
 func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
-	_, user, _, quiz, quizFile, err := validateUserQuiz(msg.Data, true, false)
+	_, user, _, quiz, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
 	if err != nil {
 		resp := ToJSON(M{
 			"status": "fail",
@@ -59,7 +59,7 @@ func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return resp, err
 	}
 
-	values, err := extractSkills(quizFile)
+	values, err := extractSkills(path_quiz)
 	if err != nil {
 		resp := ToJSON(M{
 			"status": "fail",

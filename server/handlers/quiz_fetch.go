@@ -7,7 +7,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"os"
-	"path"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -268,14 +268,14 @@ func QuizGen(quizFile, quizOutAbs string, count int, idsInc, idsExc []string) (i
 
 func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
-	obj, user, dir_user, quiz, quiz_file, err := validateUserQuiz(msg.Data, true, false)
+	obj, user, dir_user, quiz, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
 	if err != nil {
 		return nil, err
 	}
 
 	count := GetField(obj, "count", "100")
 
-	FETCH_ROOT := path.Join("var", "www", "qdp_users")
+	FETCH_ROOT := filepath.Join("/", "var", "www", "qdp_users")
 	switch runtime.GOOS {
 	case "windows":
 		FETCH_ROOT = "./temp_out"
@@ -284,34 +284,34 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err := EnsureDir(FETCH_ROOT); err != nil {
 		return nil, err
 	}
-	quiz_out := path.Join(user, "quiz_gen", quiz+".tsv")
-	quiz_out_abs := path.Join(FETCH_ROOT, quiz_out)
-	if err := EnsureFile(quiz_out_abs); err != nil {
+	opath_quiz := filepath.Join(user, "quiz_gen", quiz+".tsv")
+	opath_quiz_abs := filepath.Join(FETCH_ROOT, opath_quiz)
+	if err := EnsureFile(opath_quiz_abs); err != nil {
 		return nil, err
 	}
 
-	DIR_REC := path.Join(dir_user, "answer_record", quiz)
+	DIR_REC := filepath.Join(dir_user, "answer_record", quiz)
 	if err := EnsureDir(DIR_REC); err != nil {
 		return nil, err
 	}
-	rec_correct := path.Join(DIR_REC, "correct.tsv")
+	rec_correct := filepath.Join(DIR_REC, "correct.tsv")
 	if err := EnsureFile(rec_correct); err != nil {
 		return nil, err
 	}
-	rec_incorrect := path.Join(DIR_REC, "incorrect.tsv")
+	rec_incorrect := filepath.Join(DIR_REC, "incorrect.tsv")
 	if err := EnsureFile(rec_incorrect); err != nil {
 		return nil, err
 	}
-	rec_blank := path.Join(DIR_REC, "blank.tsv")
+	rec_blank := filepath.Join(DIR_REC, "blank.tsv")
 	if err := EnsureFile(rec_blank); err != nil {
 		return nil, err
 	}
 
-	DIR_RAT := path.Join(dir_user, "rating")
+	DIR_RAT := filepath.Join(dir_user, "rating")
 	if err := EnsureDir(DIR_RAT); err != nil {
 		return nil, err
 	}
-	rating := path.Join(DIR_RAT, quiz+".tsv")
+	rating := filepath.Join(DIR_RAT, quiz+".tsv")
 	if err := EnsureFile(rating); err != nil {
 		return nil, err
 	}
@@ -347,7 +347,8 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	ids_inc := MergeSlices(ids_inc_incorrect, ids_inc_rated, ids_inc_blank)
 	ids_exc := MergeSlices(ids_exc_correct, ids_exc_rated) // 标星的主观题除非上面加入，否则一律屏蔽
 
-	ids_quiz, err := ColumnList(quiz_file, 1)
+	// ID 一致性检查
+	ids_quiz, err := ColumnList(path_quiz, 1)
 	if err != nil {
 		return nil, err
 	}
@@ -360,17 +361,17 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	}
 
 	nGen := 0
-	if nGen, err = QuizGen(quiz_file, quiz_out_abs, AtoI0(count), ids_inc, ids_exc); err != nil {
+	if nGen, err = QuizGen(path_quiz, opath_quiz_abs, AtoI0(count), ids_inc, ids_exc); err != nil {
 		return nil, err
 	}
-	if _, err = GroupSortTSV(quiz_out_abs, 3, 4, true); err != nil {
+	if _, err = GroupSortTSV(opath_quiz_abs, 3, 4, true); err != nil {
 		return nil, err
 	}
 
 	maps.Copy(obj, M{
 		"status": "success",
 		"time":   now,
-		"path":   "/" + quiz_out,
+		"path":   "/" + opath_quiz,
 		"info":   fmt.Sprintf("%d questions are generated", nGen),
 	})
 	return ToJSON(obj), nil

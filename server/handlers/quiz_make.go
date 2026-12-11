@@ -180,7 +180,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	action := "edited"
 	q := Question{}
 
-	obj, _, _, _, quiz_file, err := validateUserQuiz(msg.Data, true, false)
+	obj, _, _, _, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
 	if err != nil {
 		resp := ToJSON(M{
 			"status": "fail",
@@ -220,7 +220,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	q.QuestionFieldType = GetField(obj, "question_field_type", "TXT")
 	q.EvalMode = GetField(obj, "eval_mode", "OBJ")
 
-	if err := UpsertQuestion(quiz_file, q); err != nil {
+	if err := UpsertQuestion(path_quiz, q); err != nil {
 		resp := ToJSON(M{
 			"status":      "fail",
 			"action":      action,
@@ -231,7 +231,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return resp, err
 	}
 
-	if _, err := GroupSortTSV(quiz_file, 3, 4, true); err != nil {
+	if _, err := GroupSortTSV(path_quiz, 3, 4, true); err != nil {
 		resp := ToJSON(M{
 			"status":      "fail",
 			"action":      action,

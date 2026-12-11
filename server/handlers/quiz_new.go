@@ -13,7 +13,7 @@ func QuizNew(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	now := time.Now().Format("2006-01-02 15:04:05")
 
-	_, _, _, quiz, _, err := validateUserQuiz(msg.Data, true, false)
+	_, _, _, quiz, _, _, _, _, err := validateUserQuiz(msg.Data, true, false)
 	if err != nil {
 		resp := ToJSON(M{
 			"status": "fail",

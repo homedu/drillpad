@@ -8,9 +8,7 @@ import (
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 )
 
-type PARSED map[string]any
-
-func validateUser(data []byte, reqUser bool) (PARSED, string, string, error) {
+func validateUser(data []byte, reqUser bool) (M, string, string, error) {
 
 	if IsReadableScalar(data) {
 		data = ToJSON(M{
@@ -45,33 +43,55 @@ func validateUser(data []byte, reqUser bool) (PARSED, string, string, error) {
 	return obj, user, dir_user, nil
 }
 
-// return parsed_obj, user, dir_user, quiz, quiz_file, error
-func validateUserQuiz(data []byte, reqUser, reqQuiz bool) (PARSED, string, string, string, string, error) {
+// return parsed_obj, user, dir_user, quiz, path_quiz, dir_quiz_ref, dir_ans_rec, path_rating, error
+func validateUserQuiz(data []byte, reqUser, reqQuiz bool) (M, string, string, string, string, string, string, string, error) {
 
 	if reqQuiz && !reqUser {
-		return nil, "", "", "", "", fmt.Errorf("Error Params: Required-Quiz MUST with Required-User")
+		return nil, "", "", "", "", "", "", "", fmt.Errorf("Error Params: Required-Quiz MUST with Required-User")
 	}
 
 	obj, user, dir_user, err := validateUser(data, reqUser)
 	if err != nil {
-		return nil, user, "", "", "", err
+		return nil, user, "", "", "", "", "", "", err
 	}
 
 	quiz := GetField(obj, "quiz")
 	if !SafeSegment(quiz) {
-		return nil, user, dir_user, quiz, "", fmt.Errorf("invalid quiz name [%s]", quiz)
+		return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("invalid quiz name [%s]", quiz)
 	}
 
-	quiz_file := filepath.Join(dir_user, "quiz_bank", quiz+".tsv")
+	path_quiz := filepath.Join(dir_user, "quiz_bank", quiz+".tsv")
+	dir_quiz_ref := filepath.Join(dir_user, "quiz_bank", quiz)
+	dir_ans_rec := filepath.Join(dir_user, "answer_record", quiz)
+	path_rating := filepath.Join(dir_user, "rating", quiz+".tsv")
+
 	if reqQuiz {
-		if err := RequireFile(quiz_file); err != nil {
-			return nil, user, dir_user, quiz, "", fmt.Errorf("quiz [%s] not found for user [%s]", quiz, user)
+		if err := RequireFile(path_quiz); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] not found for user [%s]", quiz, user)
+		}
+		if err := RequireDir(dir_quiz_ref); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] REFERENCE not found for user [%s]", quiz, user)
+		}
+		if err := RequireDir(dir_ans_rec); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] ANSWER RECORD not found for user [%s]", quiz, user)
+		}
+		if err := RequireFile(path_rating); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] RATING FILE not found for user [%s]", quiz, user)
 		}
 	} else {
-		if err := EnsureFile(quiz_file); err != nil {
-			return nil, user, dir_user, quiz, "", fmt.Errorf("quiz [%s] cannot be prepared for user [%s]", quiz, user)
+		if err := EnsureFile(path_quiz); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] cannot be prepared for user [%s]", quiz, user)
+		}
+		if err := EnsureDir(dir_quiz_ref); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] REFERENCE cannot be prepared for user [%s]", quiz, user)
+		}
+		if err := EnsureDir(dir_ans_rec); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] ANSWER RECORD cannot be prepared for user [%s]", quiz, user)
+		}
+		if err := EnsureFile(path_rating); err != nil {
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] RATING FILE cannot be prepared for user [%s]", quiz, user)
 		}
 	}
 
-	return obj, user, dir_user, quiz, quiz_file, nil
+	return obj, user, dir_user, quiz, path_quiz, dir_quiz_ref, dir_ans_rec, path_rating, nil
 }
