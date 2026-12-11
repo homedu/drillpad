@@ -164,3 +164,5 @@ scripts/deploy/uploads
 scripts/self-check/*.txt
 
 server/*.exe
+server/temp
+server/temp_out

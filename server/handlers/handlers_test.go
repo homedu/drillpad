@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
@@ -30,7 +31,7 @@ func TestQuizList(t *testing.T) {
 
 func TestSkillList(t *testing.T) {
 	t.Chdir("..")
-	data, err := json.Marshal(map[string]any{
+	data, err := json.Marshal(M{
 		"user": "qmiao",
 		"quiz": "wordly-wise-5",
 	})
@@ -44,7 +45,7 @@ func TestSkillList(t *testing.T) {
 		return
 	}
 
-	var r map[string]any
+	var r M
 	json.Unmarshal(resp, &r)
 
 	t.Log(r["status"], "--", r["info"])
@@ -58,7 +59,7 @@ func TestSkillList(t *testing.T) {
 
 func TestQuizNew(t *testing.T) {
 	t.Chdir("..")
-	data, err := json.Marshal(map[string]any{
+	data, err := json.Marshal(M{
 		"user": "qmiao",
 		"quiz": "wordly-wise-5",
 	})
@@ -72,14 +73,14 @@ func TestQuizNew(t *testing.T) {
 		return
 	}
 
-	var r map[string]any
+	var r M
 	json.Unmarshal(resp, &r)
 	t.Log(r["status"], "--", r["info"], "--", r["time"])
 }
 
 func TestQuizMake(t *testing.T) {
 	t.Chdir("..")
-	data, err := json.Marshal(map[string]any{
+	data, err := json.Marshal(M{
 		"user":          "qmiao",
 		"quiz":          "AZ-900",
 		"question_id":   "",
@@ -115,7 +116,29 @@ func TestQuizMake(t *testing.T) {
 		return
 	}
 
-	var r map[string]any
+	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %s -- %s -- %s -- %s", r["status"], r["action"], r["question_id"], r["time"], r["info"])
+}
+
+func TestQuizFetch(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":  "qmiao",
+		"quiz":  "AZ-900",
+		"count": "1",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuizFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %s -- %s -- %s", r["status"], r["path"], r["time"], r["info"])
 }

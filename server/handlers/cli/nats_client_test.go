@@ -27,6 +27,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_quiz_new,
 		demo_quiz_make,
 		demo_quiz_list,
+		demo_quiz_fetch,
 	}
 
 	for i, demo := range demoList {
@@ -69,7 +70,7 @@ func demo_skill_list(nc *nats.Conn) {
 	if err != nil {
 		log.Printf("echo: %v", err)
 	} else {
-		var data map[string]any
+		var data M
 		json.Unmarshal(resp.Data, &data)
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["skills"])
@@ -85,7 +86,7 @@ func demo_quiz_new(nc *nats.Conn) {
 	if err != nil {
 		log.Printf("echo: %v", err)
 	} else {
-		var data map[string]any
+		var data M
 		json.Unmarshal(resp.Data, &data)
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["time"])
@@ -97,7 +98,7 @@ func demo_quiz_make(nc *nats.Conn) {
 	resp, err := nc.Request("quiz-make", ToJSON(M{
 		"user":          "qmiao",
 		"quiz":          "AZ-900",
-		"question_id":   "cc076457-9775-409c-bb7c-daef96ba5f08",
+		"question_id":   "",
 		"question_type": "SS",
 		"group":         "GROUP",
 		"group_idx":     "1",
@@ -123,11 +124,12 @@ func demo_quiz_make(nc *nats.Conn) {
 	if err != nil {
 		log.Printf("echo: %v", err)
 	} else {
-		var data map[string]any
+		var data M
 		json.Unmarshal(resp.Data, &data)
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["id"])
 	}
 }
 
@@ -137,5 +139,23 @@ func demo_quiz_list(nc *nats.Conn) {
 		log.Printf("echo: %v", err)
 	} else {
 		log.Printf("echo reply: %v", string(resp.Data))
+	}
+}
+
+func demo_quiz_fetch(nc *nats.Conn) {
+	resp, err := nc.Request("quiz-fetch", ToJSON(M{
+		"user":  "qmiao",
+		"quiz":  "AZ-900",
+		"count": 10,
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["path"])
 	}
 }

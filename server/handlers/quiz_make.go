@@ -42,15 +42,6 @@ func fieldCount(s string) int {
 	return len(strings.Split(s, "\t"))
 }
 
-// 等价于 awk 的 `$4 + 0`:取不到数字就当 0
-func atoi0(s string) int {
-	n, err := strconv.Atoi(strings.TrimSpace(s))
-	if err != nil {
-		return 0
-	}
-	return n
-}
-
 func (q *Question) record(groupIdx string) string {
 	iOption := iQuestion + questionSize + 1
 	iAnswer := iOption + fieldCount(q.Options) + 1
@@ -101,7 +92,7 @@ func UpsertQuestion(file string, q Question) error {
 		}
 		idx := 0
 		if len(p) >= 4 {
-			idx = atoi0(p[3])
+			idx = AtoI0(p[3])
 		}
 		if cur, ok := maxIdx[p[2]]; !ok || idx > cur {
 			maxIdx[p[2]] = idx
@@ -252,11 +243,12 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	}
 
 	resp := ToJSON(M{
+		"id":          q.ID,
 		"status":      "success",
 		"action":      action,
 		"question_id": q.ID,
 		"time":        now,
-		"info":        "",
+		"info":        fmt.Sprintf("[%s] is finished", q.ID),
 	})
 	return resp, nil
 }

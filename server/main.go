@@ -43,6 +43,7 @@ func main() {
 	must(mgr.Register("quiz-new", 8, handlers.QuizNew))
 	must(mgr.Register("quiz-make", 8, handlers.QuizMake))
 	must(mgr.Register("quiz-list", 8, handlers.QuizList))
+	must(mgr.Register("quiz-fetch", 8, handlers.QuizFetch))
 
 	//////////////////////////////////////////////////////////////
 

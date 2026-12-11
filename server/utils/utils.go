@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"bufio"
 	"bytes"
 	"cmp"
 	"encoding/json"
@@ -22,6 +23,15 @@ type M map[string]any
 func ToJSON(v any) []byte {
 	b, _ := json.Marshal(v)
 	return b
+}
+
+// AtoI0 对应 awk 的 `$5 + 0`:解析不了就当 0。
+func AtoI0(s string) int {
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil {
+		return 0
+	}
+	return n
 }
 
 func EqualIgnoreOrder[S ~[]E, E cmp.Ordered](a, b S) bool {
@@ -377,4 +387,78 @@ func GroupSortTSV(filePath string, groupCol, sortCol int, inPlace bool) ([][]str
 		rows = append(rows, strings.Split(strings.TrimRight(line, "\r"), "\t"))
 	}
 	return rows, nil
+}
+
+// TSVColumns 读取 TSV 文件,按 cols 指定的列(从 1 开始)取值。
+// 返回值与 cols 一一对应:result[k] 是第 cols[k] 列在每一行中的值。
+//   - 列序号 < 1,或所有行都没有该列:result[k] 为 nil
+//   - 该列存在:result[k] 长度等于文件行数;
+//     该行有此列但内容为空,或该行比较短(缺此列),对应元素都是 ""
+//
+// 未提供 cols 时默认取第 1 列。文件无法打开时返回 nil。
+func TSVColumns(path string, cols ...int) ([][]*string, error) {
+	if len(cols) == 0 {
+		cols = []int{1}
+	}
+
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	result := make([][]*string, len(cols))
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	for sc.Scan() {
+		if strings.TrimSpace(sc.Text()) == "" {
+			continue
+		}
+		fields := strings.Split(sc.Text(), "\t")
+		for k, c := range cols {
+			var p *string
+			if c >= 1 && c <= len(fields) {
+				v := fields[c-1]
+				p = &v
+			}
+			result[k] = append(result[k], p)
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return nil, fmt.Errorf("读取 %s 失败: %w", path, err)
+	}
+	return result, nil
+}
+
+func ColumnList(path string, col int) ([]string, error) {
+	ml, err := TSVColumns(path, col)
+	if err != nil {
+		return nil, err
+	}
+	var rt = []string{}
+	if len(ml) > 0 {
+		list := ml[0]
+		for _, cell := range list {
+			if cell == nil {
+				rt = append(rt, "*RAGGED*")
+				continue
+			}
+			rt = append(rt, *cell)
+		}
+	}
+	return rt, nil
+}
+
+// MergeSlices 将若干个切片按顺序合并成一个新切片。
+// 不修改入参,返回的是独立的新切片。
+func MergeSlices[T any](slices ...[]T) []T {
+	total := 0
+	for _, s := range slices {
+		total += len(s)
+	}
+	result := make([]T, 0, total) // 一次性分配,避免多次扩容
+	for _, s := range slices {
+		result = append(result, s...)
+	}
+	return result
 }
