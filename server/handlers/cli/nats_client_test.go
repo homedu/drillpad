@@ -29,6 +29,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_quiz_list,
 		demo_quiz_fetch,
 		demo_quiz_delete,
+		demo_quiz_by_qid,
 	}
 
 	for i, demo := range demoList {
@@ -165,6 +166,22 @@ func demo_quiz_delete(nc *nats.Conn) {
 	resp, err := nc.Request("quiz-delete", ToJSON(M{
 		"user": "qmiao",
 		"quiz": "English/Writing/write-3",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_quiz_by_qid(nc *nats.Conn) {
+	resp, err := nc.Request("quiz-by-qid", ToJSON(M{
+		"user": "qmiao",
+		"qid":  "c29cd93e-d4b0-433f-8de5-7b587c17b9b2",
 	}), time.Second)
 	if err != nil {
 		log.Printf("echo: %v", err)

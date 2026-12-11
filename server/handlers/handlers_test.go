@@ -163,3 +163,24 @@ func TestQuizDelete(t *testing.T) {
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %s -- %s -- %s", r["status"], r["path"], r["time"], r["info"])
 }
+
+func TestQuizByQuestionID(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "qmiao",
+		"qid":  "c29cd93e-d4b0-433f-8de5-7b587c17b9b2",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuizByQuestionID(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %v -- %s -- %s -- %s", r["status"], r["found"], r["quiz"], r["time"], r["info"])
+}

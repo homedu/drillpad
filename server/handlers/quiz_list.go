@@ -14,11 +14,11 @@ func QuizList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	quiz_bank := filepath.Join(dir_user, "quiz_bank")
-	if err := EnsureDir(quiz_bank); err != nil {
+	dir_quiz_bank := filepath.Join(dir_user, "quiz_bank")
+	if err := EnsureDir(dir_quiz_bank); err != nil {
 		return nil, err
 	}
-	quizzes, err := ListSubFiles(quiz_bank, true, ".tsv")
+	quizzes, err := ListSubFiles(dir_quiz_bank, true, ".tsv")
 	if err != nil {
 		return nil, err
 	}

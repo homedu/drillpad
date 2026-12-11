@@ -16,6 +16,7 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
+	"uuid"
 )
 
 type M map[string]any
@@ -23,6 +24,11 @@ type M map[string]any
 func ToJSON(v any) []byte {
 	b, _ := json.Marshal(v)
 	return b
+}
+
+func IsUUID(s string) bool {
+	_, err := uuid.Parse(s)
+	return len(s) == 36 && err == nil
 }
 
 // AtoI0 对应 awk 的 `$5 + 0`:解析不了就当 0。
@@ -402,14 +408,14 @@ func GroupSortTSV(filePath string, groupCol, sortCol int, inPlace bool) ([][]str
 	return rows, nil
 }
 
-// TSVColumns 读取 TSV 文件,按 cols 指定的列(从 1 开始)取值。
+// ColumnsTSV 读取 TSV 文件,按 cols 指定的列(从 1 开始)取值。
 // 返回值与 cols 一一对应:result[k] 是第 cols[k] 列在每一行中的值。
 //   - 列序号 < 1,或所有行都没有该列:result[k] 为 nil
 //   - 该列存在:result[k] 长度等于文件行数;
 //     该行有此列但内容为空,或该行比较短(缺此列),对应元素都是 ""
 //
 // 未提供 cols 时默认取第 1 列。文件无法打开时返回 nil。
-func TSVColumns(path string, cols ...int) ([][]*string, error) {
+func ColumnsTSV(path string, cols ...int) ([][]*string, error) {
 	if len(cols) == 0 {
 		cols = []int{1}
 	}
@@ -444,7 +450,7 @@ func TSVColumns(path string, cols ...int) ([][]*string, error) {
 }
 
 func ColumnList(path string, col int) ([]string, error) {
-	ml, err := TSVColumns(path, col)
+	ml, err := ColumnsTSV(path, col)
 	if err != nil {
 		return nil, err
 	}

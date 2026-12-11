@@ -195,7 +195,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		q.ID = uuid.New().String()
 		action = "created"
 	} else {
-		if _, err := uuid.Parse(qid); len(qid) != 36 || err != nil {
+		if !IsUUID(qid) {
 			resp := ToJSON(M{
 				"status":      "fail",
 				"action":      action,
