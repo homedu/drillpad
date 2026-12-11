@@ -32,7 +32,7 @@ func validateUser(data []byte, reqUser bool) (M, string, string, error) {
 	dir_user := filepath.Join("..", "users", user)
 	if reqUser {
 		if err := RequireDir(dir_user); err != nil {
-			return nil, user, "", fmt.Errorf("user [%s] not found", user)
+			return nil, user, "", fmt.Errorf("user [%s] NOT FOUND", user)
 		}
 	} else {
 		if err := EnsureDir(dir_user); err != nil {
@@ -67,16 +67,16 @@ func validateUserQuiz(data []byte, reqUser, reqQuiz bool) (M, string, string, st
 
 	if reqQuiz {
 		if err := RequireFile(path_quiz); err != nil {
-			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] not found for user [%s]", quiz, user)
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireDir(dir_quiz_ref); err != nil {
-			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] REFERENCE not found for user [%s]", quiz, user)
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] REFERENCE NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireDir(dir_ans_rec); err != nil {
-			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] ANSWER RECORD not found for user [%s]", quiz, user)
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] ANSWER RECORD NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireFile(path_rating); err != nil {
-			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] RATING FILE not found for user [%s]", quiz, user)
+			return nil, user, dir_user, quiz, "", "", "", "", fmt.Errorf("QUIZ [%s] RATING FILE NOT FOUND for user [%s]", quiz, user)
 		}
 	} else {
 		if err := EnsureFile(path_quiz); err != nil {

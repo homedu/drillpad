@@ -46,6 +46,7 @@ func main() {
 	must(mgr.Register("quiz-fetch", 8, handlers.QuizFetch))
 	must(mgr.Register("quiz-delete", 8, handlers.QuizDelete))
 	must(mgr.Register("quiz-by-qid", 8, handlers.QuizByQuestionID))
+	must(mgr.Register("questions-rate-fetch", 8, handlers.QuestionsRateFetch))
 
 	//////////////////////////////////////////////////////////////
 

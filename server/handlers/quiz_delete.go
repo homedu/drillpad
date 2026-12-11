@@ -15,7 +15,7 @@ import (
 func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	_, _, _, quiz, path_quiz, dir_quiz_ref, dir_ans_rec, path_rating, err := validateUserQuiz(msg.Data, true, true)
 	if err != nil {
-		if strings.Contains(err.Error(), "not found") {
+		if strings.Contains(err.Error(), "NOT FOUND") {
 			goto EXIT
 		}
 		return nil, err

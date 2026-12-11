@@ -184,3 +184,24 @@ func TestQuizByQuestionID(t *testing.T) {
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %v -- %s -- %s -- %s", r["status"], r["found"], r["quiz"], r["time"], r["info"])
 }
+
+func TestQuestionsRateFetch(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "haolin",
+		"quiz": "wordly-wise-4",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuestionsRateFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Log(r)
+}

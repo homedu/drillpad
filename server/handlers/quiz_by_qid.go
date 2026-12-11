@@ -56,7 +56,7 @@ func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		"time":   time.Now(),
 		"found":  false,
 		"quiz":   "",
-		"info":   fmt.Sprintf("Quiz not found with Question_ID [%s]", qid),
+		"info":   fmt.Sprintf("Quiz NOT FOUND with Question_ID [%s]", qid),
 	})
 	return resp, nil
 }
