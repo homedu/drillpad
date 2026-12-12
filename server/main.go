@@ -48,6 +48,8 @@ func main() {
 	must(mgr.Register("quiz-by-qid", 8, handlers.QuizByQuestionID))
 	must(mgr.Register("questions-rate-fetch", 8, handlers.QuestionsRateFetch))
 	must(mgr.Register("question-rate", 8, handlers.QuestionRate))
+	must(mgr.Register("question-rate-fetch", 8, handlers.QuestionRateFetch))
+	must(mgr.Register("question-prompt-save", 8, handlers.QuestionPromptSave))
 
 	//////////////////////////////////////////////////////////////
 
@@ -57,7 +59,7 @@ func main() {
 		return
 	}
 
-	var raw map[string]any
+	var raw M
 	if err := json.Unmarshal(topic, &raw); err != nil {
 		fmt.Println("解析文件失败:", err)
 		return

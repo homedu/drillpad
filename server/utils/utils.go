@@ -94,7 +94,7 @@ func Difference[S ~[]E, E comparable](a, b S) S {
 //
 //	GetField(obj, "user")            // 缺失 -> ""
 //	GetField(obj, "user", "guest")   // 缺失/null/false/空串 -> "guest"
-func GetField(obj map[string]any, key string, def ...string) string {
+func GetField(obj M, key string, def ...string) string {
 	val := ""
 	switch v := obj[key].(type) {
 	case nil:

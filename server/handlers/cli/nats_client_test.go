@@ -32,6 +32,8 @@ func TestAsNatsClient(t *testing.T) {
 		demo_quiz_by_qid,
 		demo_questions_rate_fetch,
 		demo_question_rate,
+		demo_question_rate_fetch,
+		demo_question_prompt_save,
 	}
 
 	for i, demo := range demoList {
@@ -214,7 +216,7 @@ func demo_question_rate(nc *nats.Conn) {
 	resp, err := nc.Request("question-rate", ToJSON(M{
 		"user":     "qmiao",
 		"quiz":     "AZ-900",
-		"qid":      "c29cd93e-d4b0-433f-8de5-7b587c17b9b2",
+		"qid":      "c29cd93e-d4b0-433f-8de5-7b587c17b9bd",
 		"rating":   1,
 		"evalMode": "SUB",
 	}), time.Second)
@@ -226,5 +228,43 @@ func demo_question_rate(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_question_rate_fetch(nc *nats.Conn) {
+	resp, err := nc.Request("question-rate-fetch", ToJSON(M{
+		"user": "haolin",
+		"quiz": "wordly-wise-4",
+		"qid":  "f95b0373-4ccf-404a-81c4-ff24c1b39b3d",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["found"])
+		log.Printf("echo reply: %v", data["rating"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_question_prompt_save(nc *nats.Conn) {
+	resp, err := nc.Request("question-prompt-save", ToJSON(M{
+		"user":   "qmiao",
+		"quiz":   "AZ-900",
+		"qid":    "c29cd93e-d4b0-433f-8de5-7b587c17b9bd",
+		"prompt": "PROMPT-TEST",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["path"])
 	}
 }
