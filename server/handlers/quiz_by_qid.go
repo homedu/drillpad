@@ -42,7 +42,7 @@ func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		if slices.Contains(qid_list, qid) {
 			resp := ToJSON(M{
 				"status": "success",
-				"time":   time.Now(),
+				"time":   time.Now().Format("2006-01-02 15:04:05"),
 				"found":  true,
 				"quiz":   strings.TrimSuffix(file, ".tsv"),
 				"info":   fmt.Sprintf("Question_ID [%s] is in Quiz [%s]", qid, file),
@@ -53,7 +53,7 @@ func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	resp := ToJSON(M{
 		"status": "fail",
-		"time":   time.Now(),
+		"time":   time.Now().Format("2006-01-02 15:04:05"),
 		"found":  false,
 		"quiz":   "",
 		"info":   fmt.Sprintf("Quiz NOT FOUND with Question_ID [%s]", qid),

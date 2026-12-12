@@ -47,7 +47,7 @@ func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 EXIT:
 	resp := ToJSON(M{
 		"status": "success",
-		"time":   time.Now(),
+		"time":   time.Now().Format("2006-01-02 15:04:05"),
 		"info":   fmt.Sprintf("Quiz [%s] has been deleted", quiz),
 	})
 	return resp, nil

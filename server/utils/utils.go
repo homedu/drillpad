@@ -91,8 +91,9 @@ func Difference[S ~[]E, E comparable](a, b S) S {
 // 可选的第三个参数 def:当取值结果为空串时,返回 def;未提供则返回空串(行为不变)。
 //
 // 用法:
-//   GetField(obj, "user")            // 缺失 -> ""
-//   GetField(obj, "user", "guest")   // 缺失/null/false/空串 -> "guest"
+//
+//	GetField(obj, "user")            // 缺失 -> ""
+//	GetField(obj, "user", "guest")   // 缺失/null/false/空串 -> "guest"
 func GetField(obj map[string]any, key string, def ...string) string {
 	val := ""
 	switch v := obj[key].(type) {
@@ -357,7 +358,7 @@ func IsReadableScalar(data []byte) bool {
 // groupCol: 分组列序号,从 1 开始
 // sortCol:  组内排序依据列序号,从 1 开始
 // inPlace:  true  -> 就地修改原文件(mlr -I),返回的 rows 为 nil
-//           false -> 不改动原文件,返回排序后的行
+// false -> 不改动原文件,返回排序后的行
 func GroupSortTSV(filePath string, groupCol, sortCol int, inPlace bool) ([][]string, error) {
 	if groupCol < 1 || sortCol < 1 {
 		return nil, fmt.Errorf("列序号必须 >= 1 (groupCol=%d, sortCol=%d)", groupCol, sortCol)
@@ -480,4 +481,105 @@ func MergeSlices[T any](slices ...[]T) []T {
 		result = append(result, s...)
 	}
 	return result
+}
+
+// DeleteRowsByCell 就地修改无头 TSV:
+// 第 col 列(从 1 开始)的值恰好等于 values 中任意一个的行被删除,其余非空行保留。
+// 返回真正因匹配而被删除的行数。
+//   - values 至少提供一个,否则返回错误
+//   - 空行既不计数,也不写入输出
+//   - 该列不存在的短行视为不匹配,予以保留
+func DeleteRowsByValuesTSV(filePath string, col int, first string, rest ...string) (int, error) {
+	if col < 1 {
+		return 0, fmt.Errorf("列序号必须 >= 1 (col=%d)", col)
+	}
+
+	// 转成 [][]byte,避免每行重复转换
+	targets := make([][]byte, 0, 1+len(rest))
+	targets = append(targets, []byte(first))
+	for _, v := range rest {
+		targets = append(targets, []byte(v))
+	}
+
+	in, err := os.Open(filePath)
+	if err != nil {
+		return 0, err
+	}
+	inClosed := false
+	closeIn := func() {
+		if !inClosed {
+			in.Close()
+			inClosed = true
+		}
+	}
+	defer closeIn()
+
+	tmp, err := os.CreateTemp(filepath.Dir(filePath), ".delrows-*.tmp")
+	if err != nil {
+		return 0, err
+	}
+	tmpName := tmp.Name()
+	defer os.Remove(tmpName)
+
+	deleted := 0
+	w := bufio.NewWriterSize(tmp, 1<<20)
+	sc := bufio.NewScanner(in)
+	sc.Buffer(make([]byte, 0, 1<<20), 64<<20)
+
+	for sc.Scan() {
+		line := sc.Bytes()
+		if len(line) == 0 {
+			continue
+		}
+		if valueInAny(line, col, targets) {
+			deleted++
+			continue
+		}
+		if _, err := w.Write(line); err != nil {
+			tmp.Close()
+			return 0, err
+		}
+		if err := w.WriteByte('\n'); err != nil {
+			tmp.Close()
+			return 0, err
+		}
+	}
+	if err := sc.Err(); err != nil {
+		tmp.Close()
+		return 0, fmt.Errorf("读取 %s 失败: %w", filePath, err)
+	}
+	if err := w.Flush(); err != nil {
+		tmp.Close()
+		return 0, err
+	}
+	if err := tmp.Close(); err != nil {
+		return 0, err
+	}
+	closeIn()
+
+	if st, err := os.Stat(filePath); err == nil {
+		_ = os.Chmod(tmpName, st.Mode())
+	}
+	if err := os.Rename(tmpName, filePath); err != nil {
+		return 0, err
+	}
+	return deleted, nil
+}
+
+// valueInAny 判断 line 的第 col 列是否等于 targets 中任意一个。
+// 每行只定位一次该列,再逐个比较。列不存在返回 false。
+func valueInAny(line []byte, col int, targets [][]byte) bool {
+	i := 1
+	for cell := range bytes.SplitSeq(line, []byte("\t")) {
+		if i == col {
+			for _, t := range targets {
+				if bytes.Equal(cell, t) {
+					return true
+				}
+			}
+			return false
+		}
+		i++
+	}
+	return false
 }

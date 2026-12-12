@@ -44,7 +44,6 @@ func TestSkillList(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 
@@ -72,7 +71,6 @@ func TestQuizNew(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Log(r["status"], "--", r["info"], "--", r["time"])
@@ -115,7 +113,6 @@ func TestQuizMake(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %s -- %s -- %s -- %s", r["status"], r["action"], r["question_id"], r["time"], r["info"])
@@ -137,7 +134,6 @@ func TestQuizFetch(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %s -- %s -- %s", r["status"], r["path"], r["time"], r["info"])
@@ -158,7 +154,6 @@ func TestQuizDelete(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %s -- %s -- %s", r["status"], r["path"], r["time"], r["info"])
@@ -179,7 +174,6 @@ func TestQuizByQuestionID(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
-
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %v -- %s -- %s -- %s", r["status"], r["found"], r["quiz"], r["time"], r["info"])
@@ -200,7 +194,29 @@ func TestQuestionsRateFetch(t *testing.T) {
 		t.Errorf("--> %v", err)
 		return
 	}
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Log(r)
+}
 
+func TestQuestionRate(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":     "qmiao",
+		"quiz":     "AZ-900",
+		"qid":      "c29cd93e-d4b0-433f-8de5-7b587c17b9b2",
+		"rating":   4,
+		"evalMode": "SUB",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuestionRate(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Log(r)

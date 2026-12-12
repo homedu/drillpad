@@ -370,7 +370,7 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	maps.Copy(obj, M{
 		"status": "success",
-		"time":   now,
+		"time":   now.Format("2006-01-02 15:04:05"),
 		"path":   "/" + opath_quiz,
 		"info":   fmt.Sprintf("%d questions are generated", nGen),
 	})

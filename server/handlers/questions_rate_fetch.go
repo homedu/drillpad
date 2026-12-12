@@ -13,7 +13,7 @@ import (
 )
 
 // LoadRatingMap 对应:
-//   jq -Rn '[inputs | split("\t") | {(.[0]): (.[1] | fromjson? // .[1])}] | add' file
+//	jq -Rn '[inputs | split("\t") | {(.[0]): (.[1] | fromjson? // .[1])}] | add' file
 //
 // 每行按 Tab 切分,第 1 列作 key,第 2 列作 value:
 //   - 第 2 列是合法 JSON(数字、字符串、对象、数组等)时,解析后作为 value

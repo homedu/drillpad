@@ -31,6 +31,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_quiz_delete,
 		demo_quiz_by_qid,
 		demo_questions_rate_fetch,
+		demo_question_rate,
 	}
 
 	for i, demo := range demoList {
@@ -198,7 +199,7 @@ func demo_quiz_by_qid(nc *nats.Conn) {
 func demo_questions_rate_fetch(nc *nats.Conn) {
 	resp, err := nc.Request("questions-rate-fetch", ToJSON(M{
 		"user": "haolin",
-		"quiz":  "wordly-wise-4",
+		"quiz": "wordly-wise-4",
 	}), time.Second)
 	if err != nil {
 		log.Printf("echo: %v", err)
@@ -206,5 +207,24 @@ func demo_questions_rate_fetch(nc *nats.Conn) {
 		var data M
 		json.Unmarshal(resp.Data, &data)
 		log.Printf("echo reply: %v", data)
+	}
+}
+
+func demo_question_rate(nc *nats.Conn) {
+	resp, err := nc.Request("question-rate", ToJSON(M{
+		"user":     "qmiao",
+		"quiz":     "AZ-900",
+		"qid":      "c29cd93e-d4b0-433f-8de5-7b587c17b9b2",
+		"rating":   1,
+		"evalMode": "SUB",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
 	}
 }
