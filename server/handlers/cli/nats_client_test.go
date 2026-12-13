@@ -34,6 +34,9 @@ func TestAsNatsClient(t *testing.T) {
 		demo_question_rate,
 		demo_question_rate_fetch,
 		demo_question_prompt_save,
+		demo_question_prompt_fetch,
+		demo_question_note_save,
+		demo_question_note_fetch,
 	}
 
 	for i, demo := range demoList {
@@ -266,5 +269,60 @@ func demo_question_prompt_save(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
 		log.Printf("echo reply: %v", data["path"])
+	}
+}
+
+func demo_question_prompt_fetch(nc *nats.Conn) {
+	resp, err := nc.Request("question-prompt-fetch", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "c29cd93e-d4b0-433f-8de5-7b587c17b9bd",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["prompt"])
+	}
+}
+
+func demo_question_note_save(nc *nats.Conn) {
+	resp, err := nc.Request("question-note-save", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "c29cd93e-d4b0-433f-8de5-7b587c17b9bd",
+		"note": "NOTE-TEST",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["path"])
+	}
+}
+
+func demo_question_note_fetch(nc *nats.Conn) {
+	resp, err := nc.Request("question-note-fetch", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "c29cd93e-d4b0-433f-8de5-7b587c17b9bd",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["note"])
 	}
 }

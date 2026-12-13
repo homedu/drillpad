@@ -50,6 +50,9 @@ func main() {
 	must(mgr.Register("question-rate", 8, handlers.QuestionRate))
 	must(mgr.Register("question-rate-fetch", 8, handlers.QuestionRateFetch))
 	must(mgr.Register("question-prompt-save", 8, handlers.QuestionPromptSave))
+	must(mgr.Register("question-prompt-fetch", 8, handlers.QuestionPromptFetch))
+	must(mgr.Register("question-note-save", 8, handlers.QuestionNoteSave))
+	must(mgr.Register("question-note-fetch", 8, handlers.QuestionNoteFetch))
 
 	//////////////////////////////////////////////////////////////
 

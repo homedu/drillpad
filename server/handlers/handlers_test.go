@@ -249,7 +249,7 @@ func TestQuestionPromptSave(t *testing.T) {
 		"user":   "haolin",
 		"quiz":   "wordly-wise-4",
 		"qid":    "f95b0373-4ccf-404a-81c4-ff24c1b39b3d",
-		"prompt": "abc",
+		"prompt": "ABCDEF",
 	})
 	if err != nil {
 		panic(err)
@@ -263,4 +263,68 @@ func TestQuestionPromptSave(t *testing.T) {
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %v -- %s -- %s", r["status"], r["time"], r["info"], r["path"])
+}
+
+func TestQuestionPromptFetch(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "haolin",
+		"quiz": "wordly-wise-4",
+		"qid":  "f95b0373-4ccf-404a-81c4-ff24c1b39b3d",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuestionPromptFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %v -- %s -- %s", r["status"], r["time"], r["info"], r["prompt"])
+}
+
+func TestQuestionNoteSave(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":   "haolin",
+		"quiz":   "wordly-wise-4",
+		"qid":    "f95b0373-4ccf-404a-81c4-ff24c1b39b3d",
+		"note": "NOTE-ABCDEF",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuestionNoteSave(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %v -- %s -- %s", r["status"], r["time"], r["info"], r["path"])
+}
+
+func TestQuestionNoteFetch(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "haolin",
+		"quiz": "wordly-wise-4",
+		"qid":  "f95b0373-4ccf-404a-81c4-ff24c1b39b3d",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QuestionNoteFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %v -- %s -- %s", r["status"], r["time"], r["info"], r["note"])
 }
