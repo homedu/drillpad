@@ -86,7 +86,7 @@ func UpsertRating(filePath, qid, rating, tm, eval string) error {
 }
 
 func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, quiz, _, _, _, path_rating, err := validateUserQuiz(msg.Data, true, true)
+	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		if strings.Contains(err.Error(), "NOT FOUND") {
 			return ToJSON("[]"), nil
@@ -94,6 +94,7 @@ func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
+	path_rating := GetField(mPath, "path_rating")
 	qid := GetField(obj, "qid")
 	rating := GetField(obj, "rating")
 	eval := GetField(obj, "evalMode", "NEED EVAL-MODE")
@@ -120,12 +121,11 @@ func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status":      "success",
 		"time":        time.Now().Format("2006-01-02 15:04:05"),
 		"quiz":        quiz,
 		"question_id": qid,
 		"info":        fmt.Sprintf("Question [%s] is rated as [%s]", qid, rating),
-	})
-	return resp, nil
+	}), nil
 }

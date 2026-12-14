@@ -48,37 +48,32 @@ func extractSkills(path string) ([]string, error) {
 }
 
 func SkillList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-
-	_, user, _, quiz, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
-	if err != nil {
-		resp := ToJSON(M{
+	_, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, false, false)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
+		return ToJSON(M{
 			"status": "fail",
 			"skills": []string{},
 			"info":   err.Error(),
-		})
-		return resp, err
+		}), err
 	}
-
+	path_quiz := GetField(mPath, "path_quiz")
 	values, err := extractSkills(path_quiz)
 	if err != nil {
-		resp := ToJSON(M{
+		return ToJSON(M{
 			"status": "fail",
 			"skills": []string{},
 			"info":   "quiz-file read error",
-		})
-		return resp, err
+		}), err
 	}
-
 	var info string
 	if len(values) == 0 {
 		info = fmt.Sprintf("No SKILLS data in quiz '%s' for user '%s'", quiz, user)
 	} else {
 		info = fmt.Sprintf("%d distinct value(s) in column 'SKILLS'", len(values))
 	}
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status": "success",
 		"skills": values,
 		"info":   info,
-	})
-	return resp, nil
+	}), nil
 }

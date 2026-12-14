@@ -37,10 +37,12 @@ func TestAsNatsClient(t *testing.T) {
 		demo_question_prompt_fetch,
 		demo_question_note_save,
 		demo_question_note_fetch,
+		demo_question_fetch,
+		demo_question_delete,
 	}
 
 	for i, demo := range demoList {
-		t.Logf("%d--->\n", i)
+		t.Logf("\n%d: %v:\n", i, FuncName(demo))
 		demo(nc)
 	}
 
@@ -324,5 +326,41 @@ func demo_question_note_fetch(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
 		log.Printf("echo reply: %v", data["note"])
+	}
+}
+
+func demo_question_fetch(nc *nats.Conn) {
+	resp, err := nc.Request("question-fetch", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "ad3c1296-c503-4417-8012-19d229a18dcb",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
+		log.Printf("echo reply: %v", data["question_line"])
+		log.Printf("echo reply: %v", data["found"])
+	}
+}
+
+func demo_question_delete(nc *nats.Conn) {
+	resp, err := nc.Request("question-delete", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "ad3c1296-c503-4417-8012-19d229a18dcb",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["info"])
 	}
 }

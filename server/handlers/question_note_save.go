@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
@@ -12,7 +11,7 @@ import (
 )
 
 func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, quiz, _, dir_quiz_ref, _, _, err := validateUserQuiz(msg.Data, true, false)
+	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
@@ -25,38 +24,35 @@ func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
 
-	question_note_file := filepath.Join(dir_quiz_ref, "question_note", qid+".html")
+	question_note_file := GetField(mPath, "path_question_note")
 	if err := EnsureFile(question_note_file); err != nil {
 		return nil, err
 	}
 
 	if note == "" {
 		if os.RemoveAll(question_note_file) == nil {
-			resp := ToJSON(M{
+			return ToJSON(M{
 				"status": "success",
 				"path":   "",
 				"time":   now,
 				"info":   fmt.Sprintf("Quiz [%s] note file is removed", quiz),
-			})
-			return resp, nil
+			}), nil
 		}
 	}
 
 	if os.WriteFile(question_note_file, []byte(note), 0644) == nil {
-		resp := ToJSON(M{
+		return ToJSON(M{
 			"status": "success",
 			"path":   question_note_file,
 			"time":   now,
 			"info":   fmt.Sprintf("Quiz [%s] note file is saved", quiz),
-		})
-		return resp, nil
+		}), nil
 	}
 
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status": "fail",
 		"path":   "",
 		"time":   now,
 		"info":   fmt.Sprintf("Quiz [%s] note file cannot be saved", quiz),
-	})
-	return resp, nil
+	}), nil
 }

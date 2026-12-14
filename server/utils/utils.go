@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"slices"
 	"sort"
 	"strconv"
@@ -18,6 +20,19 @@ import (
 	"unicode/utf8"
 	"uuid"
 )
+
+func FuncName(fn any) string {
+	pc := reflect.ValueOf(fn).Pointer()
+	if pc == 0 {
+		return "<nil>"
+	}
+	fullName := runtime.FuncForPC(pc).Name() // 例如: "https://github.com"
+	// 找到最后一个 '.' 的索引并截取后面部分
+	if idx := strings.LastIndex(fullName, "."); idx != -1 {
+		return fullName[idx+1:]
+	}
+	return fullName
+}
 
 type M map[string]any
 
@@ -492,6 +507,9 @@ func MergeSlices[T any](slices ...[]T) []T {
 func DeleteRowsByValuesTSV(filePath string, col int, first string, rest ...string) (int, error) {
 	if col < 1 {
 		return 0, fmt.Errorf("列序号必须 >= 1 (col=%d)", col)
+	}
+	if !strings.HasSuffix(filePath, ".tsv") {
+		return 0, fmt.Errorf("传入不是TSV文件")
 	}
 
 	// 转成 [][]byte,避免每行重复转换

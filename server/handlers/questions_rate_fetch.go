@@ -13,6 +13,7 @@ import (
 )
 
 // LoadRatingMap 对应:
+//
 //	jq -Rn '[inputs | split("\t") | {(.[0]): (.[1] | fromjson? // .[1])}] | add' file
 //
 // 每行按 Tab 切分,第 1 列作 key,第 2 列作 value:
@@ -53,13 +54,14 @@ func LoadRatingMap(path string) (M, error) {
 }
 
 func QuestionsRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	_, _, _, _, _, _, _, path_rating, err := validateUserQuiz(msg.Data, true, true)
-	if err != nil {
+	_, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if strings.Contains(err.Error(), "NOT FOUND") {
 			return ToJSON("[]"), nil
 		}
 		return nil, err
 	}
+	path_rating := GetField(mPath, "path_rating")
 	m, err := LoadRatingMap(path_rating)
 	if err != nil {
 		return nil, err

@@ -267,20 +267,19 @@ func QuizGen(quizFile, quizOutAbs string, count int, idsInc, idsExc []string) (i
 }
 
 func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-
-	obj, user, dir_user, quiz, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
-	if err != nil {
+	obj, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, false, false)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		return nil, err
 	}
 
+	dir_user := GetField(mPath, "dir_user")
+	path_quiz := GetField(mPath, "path_quiz")
 	count := GetField(obj, "count", "100")
-
 	FETCH_ROOT := filepath.Join("/", "var", "www", "qdp_users")
 	switch runtime.GOOS {
 	case "windows":
 		FETCH_ROOT = "./temp_out"
 	}
-
 	if err := EnsureDir(FETCH_ROOT); err != nil {
 		return nil, err
 	}
@@ -289,7 +288,6 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err := EnsureFile(opath_quiz_abs); err != nil {
 		return nil, err
 	}
-
 	DIR_REC := filepath.Join(dir_user, "answer_record", quiz)
 	if err := EnsureDir(DIR_REC); err != nil {
 		return nil, err
@@ -306,7 +304,6 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err := EnsureFile(rec_blank); err != nil {
 		return nil, err
 	}
-
 	DIR_RAT := filepath.Join(dir_user, "rating")
 	if err := EnsureDir(DIR_RAT); err != nil {
 		return nil, err
@@ -353,10 +350,10 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 	if len(Difference(ids_inc, ids_quiz)) > 0 || len(Difference(ids_exc, ids_quiz)) > 0 {
-		eid_in := fmt.Sprintf("\nOnly in REC_INCORRECT: %v", Difference(ids_inc_incorrect, ids_quiz))
-		eid_bl := fmt.Sprintf("\nOnly in REC_BLANK: %v", Difference(ids_inc_blank, ids_quiz))
-		eid_co := fmt.Sprintf("\nOnly in REC_CORRECT: %v", Difference(ids_exc_correct, ids_quiz))
-		eid_ra := fmt.Sprintf("\nOnly in REC_RATING: %v", Difference(ids_exc_rated, ids_quiz))
+		eid_in := fmt.Sprintf("\nNOT in Quiz BUT in REC_INCORRECT: %v", Difference(ids_inc_incorrect, ids_quiz))
+		eid_bl := fmt.Sprintf("\nNOT in Quiz BUT in REC_BLANK: %v", Difference(ids_inc_blank, ids_quiz))
+		eid_co := fmt.Sprintf("\nNOT in Quiz BUT in REC_CORRECT: %v", Difference(ids_exc_correct, ids_quiz))
+		eid_ra := fmt.Sprintf("\nNOT in Quiz BUT in REC_RATING: %v", Difference(ids_exc_rated, ids_quiz))
 		return nil, fmt.Errorf("Rec-IDs or Rating-IDs are NOT consistent to Quiz-IDs: %s %s %s %s", eid_in, eid_bl, eid_co, eid_ra)
 	}
 

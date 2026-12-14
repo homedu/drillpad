@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
@@ -12,7 +11,7 @@ import (
 )
 
 func QuestionNoteFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, quiz, _, dir_quiz_ref, _, _, err := validateUserQuiz(msg.Data, true, false)
+	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
@@ -24,7 +23,7 @@ func QuestionNoteFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
 
-	question_note_file := filepath.Join(dir_quiz_ref, "question_note", qid+".html")
+	question_note_file := GetField(mPath, "path_question_note")
 	if err := EnsureFile(question_note_file); err != nil {
 		return nil, err
 	}
@@ -34,11 +33,10 @@ func QuestionNoteFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status": "success",
 		"time":   now,
 		"note":   string(note),
 		"info":   fmt.Sprintf("Quiz [%s] note file [%s] is fetched", quiz, qid),
-	})
-	return resp, nil
+	}), nil
 }

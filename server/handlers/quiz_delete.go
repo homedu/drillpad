@@ -13,13 +13,23 @@ import (
 )
 
 func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	_, _, _, quiz, path_quiz, dir_quiz_ref, dir_ans_rec, path_rating, err := validateUserQuiz(msg.Data, true, true)
-	if err != nil {
+	now := time.Now().Format("2006-01-02 15:04:05")
+	_, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if strings.Contains(err.Error(), "NOT FOUND") {
-			goto EXIT
+			return ToJSON(M{
+				"status": "success",
+				"time":   now,
+				"info":   fmt.Sprintf("Quiz [%s] has been deleted", quiz),
+			}), nil
 		}
 		return nil, err
 	}
+
+	path_quiz := GetField(mPath, "path_quiz")
+	dir_quiz_ref := GetField(mPath, "dir_quiz_ref")
+	dir_ans_rec := GetField(mPath, "dir_ans_rec")
+	path_rating := GetField(mPath, "path_rating")
 
 	err = os.Remove(path_quiz)
 	if err != nil {
@@ -44,11 +54,9 @@ func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		}
 	}
 
-EXIT:
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status": "success",
-		"time":   time.Now().Format("2006-01-02 15:04:05"),
+		"time":   now,
 		"info":   fmt.Sprintf("Quiz [%s] has been deleted", quiz),
-	})
-	return resp, nil
+	}), nil
 }

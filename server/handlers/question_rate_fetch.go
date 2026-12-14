@@ -43,13 +43,14 @@ func GetRating(filePath, qid string) (rating string, found bool, err error) {
 }
 
 func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, quiz, _, _, _, path_rating, err := validateUserQuiz(msg.Data, true, true)
-	if err != nil {
+	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if strings.Contains(err.Error(), "NOT FOUND") {
 			return ToJSON("[]"), nil
 		}
 		return nil, err
 	}
+	path_rating := GetField(mPath, "path_rating")
 	qid := GetField(obj, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("Question ID [%s] is invalid", qid)
@@ -58,7 +59,7 @@ func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"status":      "success",
 		"found":       found,
 		"rating":      rating,
@@ -66,6 +67,5 @@ func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		"quiz":        quiz,
 		"question_id": qid,
 		"info":        fmt.Sprintf("Question [%s] is rated as [%s]", qid, rating),
-	})
-	return resp, nil
+	}), nil
 }

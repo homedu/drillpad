@@ -53,6 +53,8 @@ func main() {
 	must(mgr.Register("question-prompt-fetch", 8, handlers.QuestionPromptFetch))
 	must(mgr.Register("question-note-save", 8, handlers.QuestionNoteSave))
 	must(mgr.Register("question-note-fetch", 8, handlers.QuestionNoteFetch))
+	must(mgr.Register("question-fetch", 8, handlers.QuestionFetch))
+	must(mgr.Register("question-delete", 8, handlers.QuestionDelete))
 
 	//////////////////////////////////////////////////////////////
 

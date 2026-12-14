@@ -175,35 +175,31 @@ func writeAtomic(path string, lines []string) error {
 }
 
 func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-
 	now := time.Now().Format("2006-01-02 15:04:05")
 	action := "edited"
 	q := Question{}
-
-	obj, _, _, _, path_quiz, _, _, _, err := validateUserQuiz(msg.Data, true, false)
-	if err != nil {
-		resp := ToJSON(M{
+	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, false, false)
+	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
+		return ToJSON(M{
 			"status": "fail",
 			"time":   now,
 			"info":   err.Error(),
-		})
-		return resp, err
+		}), err
 	}
-
+	path_quiz := GetField(mPath, "path_quiz")
 	qid := GetField(obj, "question_id")
 	if qid == "" {
 		q.ID = uuid.New().String()
 		action = "created"
 	} else {
 		if !IsUUID(qid) {
-			resp := ToJSON(M{
+			return ToJSON(M{
 				"status":      "fail",
 				"action":      action,
 				"question_id": "",
 				"time":        now,
 				"info":        fmt.Sprintf("Question ID [%s] is invalid GUID", qid),
-			})
-			return resp, err
+			}), err
 		}
 		q.ID = qid
 	}
@@ -219,36 +215,30 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	q.PromptID = GetField(obj, "prompt_id")
 	q.QuestionFieldType = GetField(obj, "question_field_type", "TXT")
 	q.EvalMode = GetField(obj, "eval_mode", "OBJ")
-
 	if err := UpsertQuestion(path_quiz, q); err != nil {
-		resp := ToJSON(M{
+		return ToJSON(M{
 			"status":      "fail",
 			"action":      action,
 			"question_id": "",
 			"time":        now,
 			"info":        err.Error(),
-		})
-		return resp, err
+		}), err
 	}
-
 	if _, err := GroupSortTSV(path_quiz, 3, 4, true); err != nil {
-		resp := ToJSON(M{
+		return ToJSON(M{
 			"status":      "fail",
 			"action":      action,
 			"question_id": q.ID,
 			"time":        now,
 			"info":        err.Error(),
-		})
-		return resp, err
+		}), err
 	}
-
-	resp := ToJSON(M{
+	return ToJSON(M{
 		"id":          q.ID,
 		"status":      "success",
 		"action":      action,
 		"question_id": q.ID,
 		"time":        now,
 		"info":        fmt.Sprintf("[%s] is finished", q.ID),
-	})
-	return resp, nil
+	}), nil
 }
