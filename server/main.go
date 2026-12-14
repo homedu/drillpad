@@ -55,6 +55,7 @@ func main() {
 	must(mgr.Register("question-note-fetch", 8, handlers.QuestionNoteFetch))
 	must(mgr.Register("question-fetch", 8, handlers.QuestionFetch))
 	must(mgr.Register("question-delete", 8, handlers.QuestionDelete))
+	must(mgr.Register("qid-prevnext", 8, handlers.QidPrevNext))
 
 	//////////////////////////////////////////////////////////////
 

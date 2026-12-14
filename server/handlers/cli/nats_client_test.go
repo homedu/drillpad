@@ -39,6 +39,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_question_note_fetch,
 		demo_question_fetch,
 		demo_question_delete,
+		demo_qid_prevnext,
 	}
 
 	for i, demo := range demoList {
@@ -362,5 +363,24 @@ func demo_question_delete(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["status"])
 		log.Printf("echo reply: %v", data["time"])
 		log.Printf("echo reply: %v", data["info"])
+	}
+}
+
+func demo_qid_prevnext(nc *nats.Conn) {
+	resp, err := nc.Request("qid-prevnext", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		"qid":  "#1", // "d7e65b0c-a045-4c65-a777-48a410323bd7",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		log.Printf("echo reply: %v", data["status"])
+		log.Printf("echo reply: %v", data["time"])
+		log.Printf("echo reply: %v", data["target"])
+		log.Printf("echo reply: %v", data["prev"])
+		log.Printf("echo reply: %v", data["next"])
 	}
 }

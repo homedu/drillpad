@@ -38,6 +38,7 @@ func TestSkillList(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := SkillList(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -45,7 +46,6 @@ func TestSkillList(t *testing.T) {
 	}
 	var r M
 	json.Unmarshal(resp, &r)
-
 	t.Log(r["status"], "--", r["info"])
 	t.Log(r["skills"])
 	if skills, ok := r["skills"].([]any); ok {
@@ -64,6 +64,7 @@ func TestQuizNew(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuizNew(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -105,6 +106,7 @@ func TestQuizMake(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuizMake(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -165,6 +167,7 @@ func TestQuizByQuestionID(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuizByQuestionID(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -184,6 +187,7 @@ func TestQuestionsRateFetch(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionsRateFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -206,6 +210,7 @@ func TestQuestionRate(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionRate(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -226,6 +231,7 @@ func TestQuestionRateFetch(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionRateFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -247,6 +253,7 @@ func TestQuestionPromptSave(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionPromptSave(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -267,6 +274,7 @@ func TestQuestionPromptFetch(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionPromptFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -288,6 +296,7 @@ func TestQuestionNoteSave(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionNoteSave(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -308,6 +317,7 @@ func TestQuestionNoteFetch(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionNoteFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -328,6 +338,7 @@ func TestQuestionFetch(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -348,6 +359,7 @@ func TestQuestionDelete(t *testing.T) {
 	if err != nil {
 		panic(err)
 	}
+
 	resp, err := QuestionDelete(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
@@ -356,4 +368,26 @@ func TestQuestionDelete(t *testing.T) {
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %v -- %s", r["status"], r["time"], r["info"])
+}
+
+func TestQidPrevNext(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "qmiao",
+		"quiz": "AZ-900",
+		// "qid":  "d7e65b0c-a045-4c65-a777-48a410323bd7",
+		"qid":  "#1",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QidPrevNext(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	var r M
+	json.Unmarshal(resp, &r)
+	t.Logf("\n%s -- %v -- %v -- %v -- %v -- %v ", r["status"], r["success"], r["time"], r["target"], r["prev"], r["next"])
 }
