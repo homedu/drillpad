@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -558,6 +559,18 @@ func ColumnList(path string, col int) ([]string, error) {
 		}
 	}
 	return rt, nil
+}
+
+func ColumnListDist(path string, col int) ([]string, error) {
+	list, err := ColumnList(path, col)
+	if err != nil {
+		return nil, err
+	}
+	m := map[string]struct{}{}
+	for _, elem := range list {
+		m[elem] = struct{}{}
+	}
+	return slices.Collect(maps.Keys(m)), nil
 }
 
 // MergeSlices 将若干个切片按顺序合并成一个新切片。

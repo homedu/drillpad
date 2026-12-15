@@ -416,3 +416,25 @@ func TestQACount(t *testing.T) {
 	}
 	t.Log(string(prettyJSON))
 }
+
+func TestGroupList(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":         "qmiao",
+		"quiz":         "wordly-wise-5",
+		"group_col_no": 3,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := GroupList(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	var r M
+	json.Unmarshal(resp, &r)
+	prettyJSON, err := json.MarshalIndent(r, "", "  ")
+	t.Log(string(prettyJSON))
+}

@@ -57,6 +57,7 @@ func main() {
 	must(mgr.Register("question-delete", 8, handlers.QuestionDelete))
 	must(mgr.Register("qid-prevnext", 8, handlers.QidPrevNext))
 	must(mgr.Register("qa-count", 8, handlers.QACount))
+	must(mgr.Register("group-list", 8, handlers.GroupList))
 
 	//////////////////////////////////////////////////////////////
 
