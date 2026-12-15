@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"log"
 	"testing"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
@@ -21,7 +22,7 @@ func TestUserCheck(t *testing.T) {
 
 func TestQuizList(t *testing.T) {
 	t.Chdir("..")
-	r, err := QuizList(t.Context(), &nats.Msg{Data: []byte("qmiao")})
+	r, err := QuizList(t.Context(), &nats.Msg{Data: []byte("haolin")})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
@@ -376,7 +377,7 @@ func TestQidPrevNext(t *testing.T) {
 		"user": "qmiao",
 		"quiz": "AZ-900",
 		// "qid":  "d7e65b0c-a045-4c65-a777-48a410323bd7",
-		"qid":  "#1",
+		"qid": "#1",
 	})
 	if err != nil {
 		panic(err)
@@ -390,4 +391,28 @@ func TestQidPrevNext(t *testing.T) {
 	var r M
 	json.Unmarshal(resp, &r)
 	t.Logf("\n%s -- %v -- %v -- %v -- %v -- %v ", r["status"], r["success"], r["time"], r["target"], r["prev"], r["next"])
+}
+
+func TestQACount(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "haolin",
+		"quiz": "*ALL*",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := QACount(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	r := M{}
+	json.Unmarshal(resp, &r)
+	prettyJSON, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		log.Fatalf("JSON 序列化失败: %v", err)
+	}
+	t.Log(string(prettyJSON))
 }

@@ -234,14 +234,14 @@ export function useNatsFetch() {
         }
     }, [])
 
-    // quiz: "ALL" to fetch all quizzes' count
-    // count_type: "question_count" | "correct_count" | "incorrect_count" | "raw"
+    // quiz: "*ALL*" to fetch all quizzes' count
+    // count_type: "question_count" | "obj_correct_count" | "obj_incorrect_count" | "raw"
     const count_qa = useCallback(async (user, quiz, count_type = "raw") => {
         const payload = { user, quiz };
         setLoading(true);
         try {
             const result = await reqNATS(TOPIC.T_QA_COUNT, payload, { timeout: 10000 });
-            if (quiz === "ALL") {
+            if (quiz === "*ALL*") {
                 return result;
             }
             if (count_type === "raw") {

@@ -13,7 +13,6 @@ import (
 )
 
 func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-
 	obj, _, dir_user, err := validateUser(msg.Data, true)
 	if err != nil {
 		return nil, err

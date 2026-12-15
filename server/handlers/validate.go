@@ -60,21 +60,18 @@ func validateUserQuiz(data []byte, reqUser, reqQuiz, reqQid bool) (M, string, st
 		return nil, "", "", nil, fmt.Errorf("Error Params: Required-Qid MUST BOTH with Required-User AND Required-Quiz")
 	}
 
+	mPath := M{}
+
 	obj, user, dir_user, err := validateUser(data, reqUser)
 	if err != nil {
-		return nil, user, "", nil, err
+		return nil, user, "", mPath, err
 	}
+
+	mPath["dir_user"] = dir_user
 
 	quiz := GetField(obj, "quiz")
 	if !SafeSegment(quiz) {
-		return nil, user, quiz, nil, fmt.Errorf("invalid quiz name [%s]", quiz)
-	}
-
-	qid := GetField(obj, "qid")
-	if reqQid {
-		if !IsUUID(qid) {
-			return nil, user, quiz, nil, fmt.Errorf("INVALID QID")
-		}
+		return nil, user, quiz, mPath, fmt.Errorf("invalid quiz name [%s]", quiz)
 	}
 
 	path_quiz := filepath.Join(dir_user, "quiz_bank", quiz+".tsv")
@@ -82,46 +79,51 @@ func validateUserQuiz(data []byte, reqUser, reqQuiz, reqQid bool) (M, string, st
 	dir_ans_rec := filepath.Join(dir_user, "answer_record", quiz)
 	path_rating := filepath.Join(dir_user, "rating", quiz+".tsv")
 
+	mPath["path_quiz"] = path_quiz
+	mPath["dir_quiz_ref"] = dir_quiz_ref
+	mPath["dir_ans_rec"] = dir_ans_rec
+	mPath["path_rating"] = path_rating
+
+	qid := GetField(obj, "qid")
+	if reqQid {
+		if !IsUUID(qid) {
+			return nil, user, quiz, mPath, fmt.Errorf("INVALID QID")
+		}
+	}
 	if reqQuiz {
 		if err := RequireFile(path_quiz); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] file NOT FOUND for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] file NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireDir(dir_quiz_ref); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] REFERENCE dir NOT FOUND for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] REFERENCE dir NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireDir(dir_ans_rec); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] ANSWER RECORD dir NOT FOUND for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] ANSWER RECORD dir NOT FOUND for user [%s]", quiz, user)
 		}
 		if err := RequireFile(path_rating); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] RATING file NOT FOUND for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] RATING file NOT FOUND for user [%s]", quiz, user)
 		}
 	} else {
 		if err := EnsureFile(path_quiz); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] file cannot be prepared for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] file cannot be prepared for user [%s]", quiz, user)
 		}
 		if err := EnsureDir(dir_quiz_ref); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] REFERENCE dir cannot be prepared for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] REFERENCE dir cannot be prepared for user [%s]", quiz, user)
 		}
 		if err := EnsureDir(dir_ans_rec); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] ANSWER RECORD dir cannot be prepared for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] ANSWER RECORD dir cannot be prepared for user [%s]", quiz, user)
 		}
 		if err := EnsureFile(path_rating); err != nil {
-			return nil, user, quiz, nil, fmt.Errorf("QUIZ [%s] RATING file cannot be prepared for user [%s]", quiz, user)
+			return nil, user, quiz, mPath, fmt.Errorf("QUIZ [%s] RATING file cannot be prepared for user [%s]", quiz, user)
 		}
 	}
 
-	mPath := M{}
-	mPath["dir_user"] = dir_user
-	mPath["path_quiz"] = path_quiz
-	mPath["dir_quiz_ref"] = dir_quiz_ref
 	mPath["path_question_note"] = filepath.Join(dir_quiz_ref, "question_note", qid+".html")
 	mPath["path_question_prompt"] = filepath.Join(dir_quiz_ref, "question_prompt", qid+".html")
-	mPath["dir_ans_rec"] = dir_ans_rec
 	mPath["path_rec_correct"] = filepath.Join(dir_ans_rec, "correct.tsv")
 	mPath["path_rec_incorrect"] = filepath.Join(dir_ans_rec, "incorrect.tsv")
 	mPath["path_rec_blank"] = filepath.Join(dir_ans_rec, "blank.tsv")
 	mPath["path_ebhs"] = filepath.Join(dir_ans_rec, "ebhs.tsv")
-	mPath["path_rating"] = path_rating
 
 	return obj, user, quiz, mPath, nil
 }

@@ -40,6 +40,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_question_fetch,
 		demo_question_delete,
 		demo_qid_prevnext,
+		demo_qa_count,
 	}
 
 	for i, demo := range demoList {
@@ -382,5 +383,23 @@ func demo_qid_prevnext(nc *nats.Conn) {
 		log.Printf("echo reply: %v", data["target"])
 		log.Printf("echo reply: %v", data["prev"])
 		log.Printf("echo reply: %v", data["next"])
+	}
+}
+
+func demo_qa_count(nc *nats.Conn) {
+	resp, err := nc.Request("qa-count", ToJSON(M{
+		"user": "haolin",
+		"quiz": "*ALL*",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
+		prettyJSON, err := json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			log.Fatalf("JSON 序列化失败: %v", err)
+		}
+		log.Printf("echo reply: %v", string(prettyJSON))
 	}
 }

@@ -32,7 +32,7 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
     QUIZ=$(jq -r '.quiz // ""' <<< "${PARAM}")
 
     [[ -z "${CUR_USER}" || -z "${QUIZ}" ]] && {
-        jq -n '{question_count: 0, correct_count: 0, incorrect_count: 0}'
+        jq -n '{question_count: 0, obj_correct_count: 0, obj_incorrect_count: 0}'
         exit 0
     }
 
@@ -76,16 +76,16 @@ if jq -e . <<< "${PARAM}" >/dev/null 2>&1; then
                     question_count: $nQ,
                     question_sub_count: $nQSub,
                     question_obj_count: ($nQ - $nQSub),
-                    question_sub_did_count: $nDidSub,
-                    question_sub_mastered_count: $nMasteredSub,
-                    question_sub_need2do_count: $nNeed2DoSub,
-                    correct_count: $nC,
-                    incorrect_count: $nI
+                    sub_did_count: $nDidSub,
+                    sub_mastered_count: $nMasteredSub,
+                    sub_need2do_count: $nNeed2DoSub,
+                    obj_correct_count: $nC,
+                    obj_incorrect_count: $nI
                 }
             }'
     }
 
-    if [[ "$QUIZ" = "ALL" ]]; then
+    if [[ "$QUIZ" = "*ALL*" ]]; then
         # 返回值是 JSON 数组，用 jq 逐个取出(-r 去掉引号)
         while IFS= read -r q; do
             [[ -n "$q" ]] && quiz_stat "$q"

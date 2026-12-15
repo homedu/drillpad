@@ -126,20 +126,20 @@ export default function QuizPage({ user, selectedQuiz, onQuestionsReady, onSubmi
             question_count: 0,
             question_sub_count: 0,
             question_obj_count: 0,
-            question_sub_did_count: 0,
-            question_sub_mastered_count: 0,
-            question_sub_need2do_count: 0,
-            correct_count: 0,
-            incorrect_count: 0
+            sub_did_count: 0,
+            sub_mastered_count: 0,
+            sub_need2do_count: 0,
+            obj_correct_count: 0,
+            obj_incorrect_count: 0
         };
         setQuestionCount(qaCount.question_count);
         setSubQuestionCount(qaCount.question_sub_count);
         setObjQuestionCount(qaCount.question_obj_count);
-        setSubQuestionDidCount(qaCount.question_sub_did_count);
-        setSubQuestionMasteredCount(qaCount.question_sub_mastered_count);
-        setSubQuestionNeed2DoCount(qaCount.question_sub_need2do_count);
-        setCorrectCount(qaCount.correct_count);
-        setIncorrectCount(qaCount.incorrect_count);
+        setSubQuestionDidCount(qaCount.sub_did_count);
+        setSubQuestionMasteredCount(qaCount.sub_mastered_count);
+        setSubQuestionNeed2DoCount(qaCount.sub_need2do_count);
+        setCorrectCount(qaCount.obj_correct_count);
+        setIncorrectCount(qaCount.obj_incorrect_count);
         // console.log(`updateQACount: ${qaCount}`);
     }
 

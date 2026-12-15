@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,6 +21,26 @@ import (
 	"unicode/utf8"
 	"uuid"
 )
+
+// ContainsAll 判断 s 是否同时包含 substrs 中的【所有】子串
+func ContainsAll(s string, substrs ...string) bool {
+	for _, sub := range substrs {
+		if !strings.Contains(s, sub) {
+			return false
+		}
+	}
+	return true
+}
+
+// ContainsAny 判断 s 是否包含 substrs 中的【任意一个】子串
+func ContainsAny(s string, substrs ...string) bool {
+	for _, sub := range substrs {
+		if strings.Contains(s, sub) {
+			return true
+		}
+	}
+	return false
+}
 
 func FuncName(fn any) string {
 	pc := reflect.ValueOf(fn).Pointer()
@@ -275,6 +296,61 @@ func RequireDir(dirPath string) error {
 	}
 
 	return nil
+}
+
+// ListDeepFiles 深度遍历 dir，返回其下所有符合扩展名条件的文件的相对路径（相对于 dir）。
+//
+// 参数：
+//   - dir:      要遍历的根目录
+//   - trimExts: 为 true 时，返回的路径去掉文件扩展名
+//   - exts:     扩展名集合（如 ".go"、"go"、".GO" 均可，不区分大小写）；
+//     不提供则返回所有文件
+func ListDeepFiles(dir string, trimExts bool, exts ...string) ([]string, error) {
+	// 规范化扩展名集合：统一小写并确保以 "." 开头
+	extSet := make(map[string]struct{}, len(exts))
+	for _, e := range exts {
+		e = strings.ToLower(strings.TrimSpace(e))
+		if e == "" {
+			continue
+		}
+		if !strings.HasPrefix(e, ".") {
+			e = "." + e
+		}
+		extSet[e] = struct{}{}
+	}
+
+	var files []string
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		// 只处理文件，跳过目录
+		if d.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(path)
+		// 如果指定了扩展名，则进行过滤
+		if len(extSet) > 0 {
+			if _, ok := extSet[strings.ToLower(ext)]; !ok {
+				return nil
+			}
+		}
+		rel, err := filepath.Rel(dir, path)
+		if err != nil {
+			return err
+		}
+		if trimExts {
+			rel = strings.TrimSuffix(rel, ext)
+		}
+		if rel != "" {
+			files = append(files, rel)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return files, nil
 }
 
 // ListSubDirs 返回 dir 下的一级子目录名,按字节序排序

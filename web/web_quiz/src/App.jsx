@@ -109,7 +109,7 @@ export default function App() {
         }
         (async () => {
             setQuizList(await list_quiz(user));
-            setQuizzesCount(await count_qa(user, "ALL"));
+            setQuizzesCount(await count_qa(user, "*ALL*"));
         })()
     }, [user]);
 
@@ -145,8 +145,8 @@ export default function App() {
                                 <tbody>
                                     <tr>
                                         <td style={{ padding: '8px', fontWeight: 'bold' }}>{qaCount.question_count}</td>
-                                        <td style={{ padding: '8px', color: 'green', fontWeight: 'bold' }}>{qaCount.correct_count}</td>
-                                        <td style={{ padding: '8px', color: 'red', fontWeight: 'bold' }}>{qaCount.incorrect_count}</td>
+                                        <td style={{ padding: '8px', color: 'green', fontWeight: 'bold' }}>{qaCount.obj_correct_count}</td>
+                                        <td style={{ padding: '8px', color: 'red', fontWeight: 'bold' }}>{qaCount.obj_incorrect_count}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -297,10 +297,10 @@ export default function App() {
         const qc = qaCount?.question_count ?? 0;
         const qc_sub = qaCount?.question_sub_count ?? 0;
         const qc_obj = qaCount?.question_obj_count ?? 0;
-        const qc_sub_m = qaCount?.question_sub_mastered_count ?? 0;
-        const cc = qaCount?.correct_count ?? 0;
-        const ic = qaCount?.incorrect_count ?? 0;
-        const qc_sub_n2d = qaCount?.question_sub_need2do_count ?? 0;
+        const qc_sub_m = qaCount?.sub_mastered_count ?? 0;
+        const cc = qaCount?.obj_correct_count ?? 0;
+        const ic = qaCount?.obj_incorrect_count ?? 0;
+        const qc_sub_n2d = qaCount?.sub_need2do_count ?? 0;
 
         let s = ""
         if (qc > 0) {                            // 有题

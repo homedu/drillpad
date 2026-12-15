@@ -17,7 +17,7 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
-// 评分 w -> 过期天数阈值
+// 评分 w -> 过期天数阈值, same as "qa_count"
 var ratingThresholdDays = map[int]int{
 	1: 60,
 	2: 21,
