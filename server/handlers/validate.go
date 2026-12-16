@@ -9,7 +9,6 @@ import (
 )
 
 func validateUser(data []byte, reqUser bool) (M, string, string, error) {
-
 	if IsReadableScalar(data) {
 		data = ToJSON(M{
 			"user": string(data),
@@ -47,7 +46,7 @@ func validateUser(data []byte, reqUser bool) (M, string, string, error) {
 //
 // mPath [key]: dir_user;
 //
-// mPath [key]: path_quiz; dir_quiz_ref; path_question_note; path_question_prompt;
+// mPath [key]: path_quiz; dir_quiz_ref; path_question_note; path_question_prompt; dir_group_ref;
 //
 // mPath [key]: dir_ans_rec; path_rec_correct; path_rec_incorrect; path_rec_blank; path_ebhs;
 //
@@ -120,6 +119,7 @@ func validateUserQuiz(data []byte, reqUser, reqQuiz, reqQid bool) (M, string, st
 
 	mPath["path_question_note"] = filepath.Join(dir_quiz_ref, "question_note", qid+".html")
 	mPath["path_question_prompt"] = filepath.Join(dir_quiz_ref, "question_prompt", qid+".html")
+	mPath["dir_group_ref"] = filepath.Join(dir_quiz_ref, "group_ref")
 	mPath["path_rec_correct"] = filepath.Join(dir_ans_rec, "correct.tsv")
 	mPath["path_rec_incorrect"] = filepath.Join(dir_ans_rec, "incorrect.tsv")
 	mPath["path_rec_blank"] = filepath.Join(dir_ans_rec, "blank.tsv")

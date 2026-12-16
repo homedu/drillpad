@@ -60,6 +60,7 @@ func main() {
 	must(mgr.Register("qa-count", n, handlers.QACount))
 	must(mgr.Register("group-list", n, handlers.GroupList))
 	must(mgr.Register("group-ref-list", n, handlers.GroupRefList))
+	must(mgr.Register("group-ref-delete", n, handlers.GroupRefDelete))
 
 	//////////////////////////////////////////////////////////////
 

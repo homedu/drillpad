@@ -456,3 +456,22 @@ func TestGroupRefList(t *testing.T) {
 	}
 	t.Log(string(resp))
 }
+
+func TestGroupRefDelete(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":  "qmiao",
+		"quiz":  "AZ-900",
+		"group": "GTEST",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := GroupRefDelete(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Log(string(resp))
+}
