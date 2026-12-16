@@ -438,3 +438,21 @@ func TestGroupList(t *testing.T) {
 	prettyJSON, err := json.MarshalIndent(r, "", "  ")
 	t.Log(string(prettyJSON))
 }
+
+func TestGroupRefList(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user": "qmiao",
+		"quiz": "wordly-wise-5",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := GroupRefList(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Log(string(resp))
+}

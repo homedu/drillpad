@@ -21,6 +21,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 	"uuid"
+
+	"github.com/smallnest/seq"
 )
 
 // ContainsAll 判断 s 是否同时包含 substrs 中的【所有】子串
@@ -352,6 +354,17 @@ func ListDeepFiles(dir string, trimExts bool, exts ...string) ([]string, error) 
 		return nil, err
 	}
 	return files, nil
+}
+
+func ListDeepFileNames(dir string, trimExts bool, exts ...string) ([]string, error) {
+	list, err := ListDeepFiles(dir, trimExts, exts...)
+	if err != nil {
+		return nil, err
+	}
+	return seq.From(list).Map(func(s string) string {
+		_, f := filepath.Split(s)
+		return f
+	}).Collect(), nil
 }
 
 // ListSubDirs 返回 dir 下的一级子目录名,按字节序排序

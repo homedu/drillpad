@@ -3,7 +3,6 @@ package handlers
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
@@ -12,7 +11,7 @@ import (
 func GroupList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	obj, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil {
-		if strings.Contains(err.Error(), "NOT FOUND") {
+		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON(M{
 				"status": "fail",
 				"groups": []string{},

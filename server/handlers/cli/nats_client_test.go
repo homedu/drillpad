@@ -42,6 +42,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_qid_prevnext,
 		demo_qa_count,
 		demo_group_list,
+		demo_group_ref_list,
 	}
 
 	for i, demo := range demoList {
@@ -415,6 +416,24 @@ func demo_group_list(nc *nats.Conn) {
 		log.Printf("echo: %v", err)
 	} else {
 		var data M
+		json.Unmarshal(resp.Data, &data)
+		prettyJSON, err := json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			log.Fatalf("JSON 序列化失败: %v", err)
+		}
+		log.Printf("echo reply: %v", string(prettyJSON))
+	}
+}
+
+func demo_group_ref_list(nc *nats.Conn) {
+	resp, err := nc.Request("group-ref-list", ToJSON(M{
+		"user": "qmiao",
+		"quiz": "wordly-wise-5",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data = []string{}
 		json.Unmarshal(resp.Data, &data)
 		prettyJSON, err := json.MarshalIndent(data, "", "  ")
 		if err != nil {

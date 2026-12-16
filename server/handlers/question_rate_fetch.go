@@ -45,7 +45,7 @@ func GetRating(filePath, qid string) (rating string, found bool, err error) {
 func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
-		if strings.Contains(err.Error(), "NOT FOUND") {
+		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON("[]"), nil
 		}
 		return nil, err

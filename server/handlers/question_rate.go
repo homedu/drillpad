@@ -88,7 +88,7 @@ func UpsertRating(filePath, qid, rating, tm, eval string) error {
 func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
-		if strings.Contains(err.Error(), "NOT FOUND") {
+		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON("[]"), nil
 		}
 		return nil, err

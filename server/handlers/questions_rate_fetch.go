@@ -56,7 +56,7 @@ func LoadRatingMap(path string) (M, error) {
 func QuestionsRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	_, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
-		if strings.Contains(err.Error(), "NOT FOUND") {
+		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON("[]"), nil
 		}
 		return nil, err

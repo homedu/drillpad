@@ -32,11 +32,11 @@ func validateUser(data []byte, reqUser bool) (M, string, string, error) {
 	dir_user := filepath.Join("..", "users", user)
 	if reqUser {
 		if err := RequireDir(dir_user); err != nil {
-			return nil, user, "", fmt.Errorf("user [%s] NOT FOUND", user)
+			return nil, user, "", fmt.Errorf("USER [%s] NOT FOUND", user)
 		}
 	} else {
 		if err := EnsureDir(dir_user); err != nil {
-			return nil, user, "", fmt.Errorf("user [%s] cannot be prepared", user)
+			return nil, user, "", fmt.Errorf("USER [%s] cannot be prepared", user)
 		}
 	}
 

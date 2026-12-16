@@ -16,7 +16,7 @@ func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	now := time.Now().Format("2006-01-02 15:04:05")
 	_, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
-		if strings.Contains(err.Error(), "NOT FOUND") {
+		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON(M{
 				"status": "success",
 				"time":   now,
