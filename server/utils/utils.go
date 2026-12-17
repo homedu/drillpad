@@ -173,6 +173,115 @@ func GetField(obj M, key string, def ...string) string {
 	return val
 }
 
+func GetFieldAsArray[T any](obj M, key string, seps []string, def ...[]T) []T {
+	fallback := func() []T {
+		if len(def) > 0 && len(def[0]) > 0 {
+			return def[0]
+		}
+		if len(def) > 0 {
+			return def[0]
+		}
+		return []T{}
+	}
+
+	raw, ok := obj[key]
+	if !ok || raw == nil {
+		return fallback()
+	}
+
+	var res []T
+	switch v := raw.(type) {
+	case []T:
+		res = v
+	case []any:
+		res = make([]T, 0, len(v))
+		for _, item := range v {
+			if converted, ok := convertTo[T](item); ok {
+				res = append(res, converted)
+			}
+		}
+	case string:
+		parts := splitBySeps(v, seps)
+		res = make([]T, 0, len(parts))
+		for _, p := range parts {
+			if converted, ok := convertTo[T](p); ok {
+				res = append(res, converted)
+			}
+		}
+	default:
+		// 兼容其他具体类型的切片，如 []string, []int 等
+		rv := reflect.ValueOf(raw)
+		if rv.Kind() == reflect.Slice {
+			res = make([]T, 0, rv.Len())
+			for i := 0; i < rv.Len(); i++ {
+				if converted, ok := convertTo[T](rv.Index(i).Interface()); ok {
+					res = append(res, converted)
+				}
+			}
+		}
+	}
+
+	if len(res) == 0 {
+		return fallback()
+	}
+	return res
+}
+
+// 按 seps 中包含的任意字符切分字符串，并自动过滤空片段
+func splitBySeps(s string, seps []string) []string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil
+	}
+	if len(seps) == 0 {
+		return []string{s}
+	}
+	sepSet := strings.Join(seps, "")
+	return strings.FieldsFunc(s, func(r rune) bool {
+		return strings.ContainsRune(sepSet, r)
+	})
+}
+
+// 通用类型转换（支持 string、数字、bool 及直接断言）
+func convertTo[T any](val any) (T, bool) {
+	var zero T
+	if val == nil {
+		return zero, false
+	}
+	if typed, ok := val.(T); ok {
+		return typed, true
+	}
+
+	targetType := reflect.TypeOf(zero)
+	if targetType == nil {
+		// T 为 any 时直接返回
+		return val.(T), true
+	}
+
+	strVal := strings.TrimSpace(fmt.Sprint(val))
+	switch targetType.Kind() {
+	case reflect.String:
+		return any(strVal).(T), true
+	case reflect.Int:
+		if n, err := strconv.Atoi(strVal); err == nil {
+			return any(n).(T), true
+		}
+	case reflect.Int64:
+		if n, err := strconv.ParseInt(strVal, 10, 64); err == nil {
+			return any(n).(T), true
+		}
+	case reflect.Float64:
+		if f, err := strconv.ParseFloat(strVal, 64); err == nil {
+			return any(f).(T), true
+		}
+	case reflect.Bool:
+		if b, err := strconv.ParseBool(strVal); err == nil {
+			return any(b).(T), true
+		}
+	}
+	return zero, false
+}
+
 func SafeSegment(s string) bool {
 	s = strings.TrimSpace(s)
 	if s == "" {

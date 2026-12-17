@@ -63,6 +63,7 @@ func main() {
 	must(mgr.Register("group-ref-delete", n, handlers.GroupRefDelete))
 	must(mgr.Register("group-ref-save", n, handlers.GroupRefSave))
 	must(mgr.Register("group-ref-fetch", n, handlers.GroupRefFetch))
+	must(mgr.Register("groups-ref-fetch", n, handlers.GroupsRefFetch))
 
 	//////////////////////////////////////////////////////////////
 

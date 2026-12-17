@@ -479,9 +479,9 @@ func TestGroupRefDelete(t *testing.T) {
 func TestGroupRefSave(t *testing.T) {
 	t.Chdir("..")
 	data, err := json.Marshal(M{
-		"user":  "qmiao",
-		"quiz":  "AZ-900",
-		"group": "GTEST",
+		"user":    "qmiao",
+		"quiz":    "AZ-900",
+		"group":   "GTEST",
 		"content": "<p>abcABC</p>",
 	})
 	if err != nil {
@@ -508,6 +508,25 @@ func TestGroupRefFetch(t *testing.T) {
 	}
 
 	resp, err := GroupRefFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Log(string(resp))
+}
+
+func TestGroupsRefFetch(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":   "qmiao",
+		"quiz":   "AZ-900",
+		"groups": "GTEST, GROUP-A",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := GroupsRefFetch(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
