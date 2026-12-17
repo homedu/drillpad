@@ -4,7 +4,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
@@ -12,10 +11,7 @@ import (
 
 func GroupRefSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
-	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
-		if strings.Contains(err.Error(), "NOT FOUND") {
-			return ToJSON("[]"), nil
-		}
+	if err != nil {
 		return nil, err
 	}
 

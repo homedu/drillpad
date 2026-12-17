@@ -60,9 +60,19 @@ func FuncName(fn any) string {
 
 type M map[string]any
 
+// func ToJSON(v any) []byte {
+// 	b, _ := json.Marshal(v)
+// 	return b
+// }
+
 func ToJSON(v any) []byte {
-	b, _ := json.Marshal(v)
-	return b
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
 }
 
 func IsUUID(s string) bool {
