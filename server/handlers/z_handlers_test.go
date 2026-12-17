@@ -475,3 +475,23 @@ func TestGroupRefDelete(t *testing.T) {
 	}
 	t.Log(string(resp))
 }
+
+func TestGroupRefSave(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":  "qmiao",
+		"quiz":  "AZ-900",
+		"group": "GTEST",
+		"content": "<p>abc</p>",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := GroupRefSave(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Log(string(resp))
+}
