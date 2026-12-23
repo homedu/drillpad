@@ -97,7 +97,6 @@ func quizStatOf(dirUser, quiz string) (QuizStat, error) {
 	st.QuestionObjCount = st.QuestionCount - st.QuestionSubCount
 
 	// 评分文件:三项统计合并为一遍扫描
-	now := time.Now()
 	err = scanLines(ratingFile, func(line string) {
 		f := strings.Split(line, "\t")
 
@@ -132,7 +131,7 @@ func quizStatOf(dirUser, quiz string) (QuizStat, error) {
 		if err != nil {
 			return
 		}
-		if now.Sub(ts) > time.Duration(days)*24*time.Hour {
+		if Now().Sub(ts) > time.Duration(days)*24*time.Hour {
 			st.SubNeed2DoCount++
 		}
 	})

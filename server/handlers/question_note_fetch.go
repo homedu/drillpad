@@ -4,21 +4,18 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
 func QuestionNoteFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	params, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
 
-	qid := GetField(obj, "qid")
-	now := time.Now().Format("2006-01-02 15:04:05")
-
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
@@ -35,7 +32,7 @@ func QuestionNoteFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	return ToJSON(M{
 		"status": "success",
-		"time":   now,
+		"time":   NowS(),
 		"note":   string(note),
 		"info":   fmt.Sprintf("Quiz [%s] note file [%s] is fetched", quiz, qid),
 	}), nil

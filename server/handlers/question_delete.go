@@ -4,20 +4,18 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
 func QuestionDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	params, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
 
-	qid := GetField(obj, "qid")
-	now := time.Now().Format("2006-01-02 15:04:05")
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
@@ -42,11 +40,6 @@ func QuestionDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, fmt.Errorf("error occurred from deleting BLANK record")
 	}
 
-	file_ebhs := GetField(mPath, "path_ebhs")
-	if n, err := DeleteRowsByValuesTSV(file_ebhs, 1, qid); err != nil || n > 1 {
-		return nil, fmt.Errorf("error occurred from deleting record EBHS")
-	}
-
 	path_rating := GetField(mPath, "path_rating")
 	if n, err := DeleteRowsByValuesTSV(path_rating, 1, qid); err != nil || n > 1 {
 		return nil, fmt.Errorf("error occurred from deleting RATING file")
@@ -64,7 +57,7 @@ func QuestionDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	return ToJSON(M{
 		"status": "success",
-		"time":   now,
+		"time":   NowS(),
 		"info":   fmt.Sprintf("Question [%s] is deleted in Quiz [%s]", qid, quiz),
 	}), nil
 }

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
@@ -43,7 +42,7 @@ func GetRating(filePath, qid string) (rating string, found bool, err error) {
 }
 
 func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	params, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON("[]"), nil
@@ -51,7 +50,7 @@ func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 	path_rating := GetField(mPath, "path_rating")
-	qid := GetField(obj, "qid")
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("Question ID [%s] is invalid", qid)
 	}
@@ -63,7 +62,7 @@ func QuestionRateFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		"status":      "success",
 		"found":       found,
 		"rating":      rating,
-		"time":        time.Now().Format("2006-01-02 15:04:05"),
+		"time":        NowS(),
 		"quiz":        quiz,
 		"question_id": qid,
 		"info":        fmt.Sprintf("Question [%s] is rated as [%s]", qid, rating),

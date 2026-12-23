@@ -4,22 +4,18 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
 func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	params, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
 
-	qid := GetField(obj, "qid")
-	note := GetField(obj, "note")
-	now := time.Now().Format("2006-01-02 15:04:05")
-
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
@@ -29,12 +25,13 @@ func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
+	note := GetField(params, "note")
 	if note == "" {
 		if os.RemoveAll(question_note_file) == nil {
 			return ToJSON(M{
 				"status": "success",
 				"path":   "",
-				"time":   now,
+				"time":   NowS(),
 				"info":   fmt.Sprintf("Quiz [%s] note file is removed", quiz),
 			}), nil
 		}
@@ -44,7 +41,7 @@ func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return ToJSON(M{
 			"status": "success",
 			"path":   question_note_file,
-			"time":   now,
+			"time":   NowS(),
 			"info":   fmt.Sprintf("Quiz [%s] note file is saved", quiz),
 		}), nil
 	}
@@ -52,7 +49,7 @@ func QuestionNoteSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	return ToJSON(M{
 		"status": "fail",
 		"path":   "",
-		"time":   now,
+		"time":   NowS(),
 		"info":   fmt.Sprintf("Quiz [%s] note file cannot be saved", quiz),
 	}), nil
 }

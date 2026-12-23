@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
@@ -36,13 +35,12 @@ func findQuizLine(quizFile, qid string) (line string, found bool, err error) {
 }
 
 func QuestionFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		return nil, err
 	}
 	path_quiz := GetField(mPath, "path_quiz")
-	qid := GetField(obj, "qid")
-	now := time.Now().Format("2006-01-02 15:04:05")
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("qid is invalid")
 	}
@@ -58,7 +56,7 @@ func QuestionFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	return ToJSON(M{
 		"status":        "success",
 		"found":         found,
-		"time":          now,
+		"time":          NowS(),
 		"question_line": line,
 		"info":          fmt.Sprintf("Question %s found by id [%s]", s, qid),
 	}), nil

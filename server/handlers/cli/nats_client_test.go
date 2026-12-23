@@ -47,6 +47,7 @@ func TestAsNatsClient(t *testing.T) {
 		demo_group_ref_save,
 		demo_group_ref_fetch,
 		demo_groups_ref_fetch,
+		demo_answer_record,
 	}
 
 	for i, demo := range demoList {
@@ -518,6 +519,27 @@ func demo_groups_ref_fetch(nc *nats.Conn) {
 		var data M
 		json.Unmarshal(resp.Data, &data)
 		log.Println(data)
+		prettyJSON, err := json.MarshalIndent(data, "", "  ")
+		if err != nil {
+			log.Fatalf("JSON 序列化失败: %v", err)
+		}
+		log.Printf("echo reply: %v", string(prettyJSON))
+	}
+}
+
+func demo_answer_record(nc *nats.Conn) {
+	resp, err := nc.Request("answer-record", ToJSON(M{
+		"user":      "qmiao",
+		"quiz":      "AZ-900",
+		"correct":   []string{"a887abc6-d8d6-40c5-b998-8186f3c7e4ff"},
+		"incorrect": "81494d4f-fb59-4307-a740-262b9f3b1cf8 ba5de957-aeef-4f8d-821f-6cf5f7ce16ea",
+		"blank":     "92b45545-5d43-4b90-ae98-5ee2105554d9",
+	}), time.Second)
+	if err != nil {
+		log.Printf("echo: %v", err)
+	} else {
+		var data M
+		json.Unmarshal(resp.Data, &data)
 		prettyJSON, err := json.MarshalIndent(data, "", "  ")
 		if err != nil {
 			log.Fatalf("JSON 序列化失败: %v", err)

@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 	"uuid"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
@@ -175,19 +174,18 @@ func writeAtomic(path string, lines []string) error {
 }
 
 func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	now := time.Now().Format("2006-01-02 15:04:05")
 	action := "edited"
 	q := Question{}
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, false, false)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, false, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		return ToJSON(M{
 			"status": "fail",
-			"time":   now,
+			"time":   NowS(),
 			"info":   err.Error(),
 		}), err
 	}
 	path_quiz := GetField(mPath, "path_quiz")
-	qid := GetField(obj, "question_id")
+	qid := GetField(params, "question_id")
 	if qid == "" {
 		q.ID = uuid.New().String()
 		action = "created"
@@ -197,30 +195,30 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 				"status":      "fail",
 				"action":      action,
 				"question_id": "",
-				"time":        now,
+				"time":        NowS(),
 				"info":        fmt.Sprintf("Question ID [%s] is invalid GUID", qid),
 			}), err
 		}
 		q.ID = qid
 	}
-	q.Type = GetField(obj, "question_type", "UNKNOWN")
-	q.Group = GetField(obj, "group")
-	q.Text = strings.Trim(GetField(obj, "question"), "\"")
-	q.Options = GetField(obj, "options")
-	q.Answers = GetField(obj, "answers")
-	q.Skills = GetField(obj, "skills")
-	q.RefID = GetField(obj, "ref_id")
-	q.PrevID = GetField(obj, "prev_id")
-	q.NextID = GetField(obj, "next_id")
-	q.PromptID = GetField(obj, "prompt_id")
-	q.QuestionFieldType = GetField(obj, "question_field_type", "TXT")
-	q.EvalMode = GetField(obj, "eval_mode", "OBJ")
+	q.Type = GetField(params, "question_type", "UNKNOWN")
+	q.Group = GetField(params, "group")
+	q.Text = strings.Trim(GetField(params, "question"), "\"")
+	q.Options = GetField(params, "options")
+	q.Answers = GetField(params, "answers")
+	q.Skills = GetField(params, "skills")
+	q.RefID = GetField(params, "ref_id")
+	q.PrevID = GetField(params, "prev_id")
+	q.NextID = GetField(params, "next_id")
+	q.PromptID = GetField(params, "prompt_id")
+	q.QuestionFieldType = GetField(params, "question_field_type", "TXT")
+	q.EvalMode = GetField(params, "eval_mode", "OBJ")
 	if err := UpsertQuestion(path_quiz, q); err != nil {
 		return ToJSON(M{
 			"status":      "fail",
 			"action":      action,
 			"question_id": "",
-			"time":        now,
+			"time":        NowS(),
 			"info":        err.Error(),
 		}), err
 	}
@@ -229,7 +227,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 			"status":      "fail",
 			"action":      action,
 			"question_id": q.ID,
-			"time":        now,
+			"time":        NowS(),
 			"info":        err.Error(),
 		}), err
 	}
@@ -238,7 +236,7 @@ func QuizMake(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		"status":      "success",
 		"action":      action,
 		"question_id": q.ID,
-		"time":        now,
+		"time":        NowS(),
 		"info":        fmt.Sprintf("[%s] is finished", q.ID),
 	}), nil
 }

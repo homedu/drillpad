@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,8 +86,8 @@ func UpsertRating(filePath, qid, rating, tm, eval string) error {
 	return os.Rename(tmpName, filePath)
 }
 
-func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
+func RateQuestion(ctx context.Context, msg *nats.Msg) ([]byte, error) {
+	params, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, true)
 	if err != nil {
 		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON("[]"), nil
@@ -95,10 +96,9 @@ func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	}
 
 	path_rating := GetField(mPath, "path_rating")
-	qid := GetField(obj, "qid")
-	rating := GetField(obj, "rating")
-	eval := GetField(obj, "evalMode", "NEED EVAL-MODE")
-	now := time.Now().Format("2006-01-02 15:04:05")
+	qid := GetField(params, "qid")
+	rating := GetField(params, "rating")
+	eval := GetField(params, "evalMode", "NEED EVAL-MODE")
 
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("qid is invalid")
@@ -110,7 +110,7 @@ func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, fmt.Errorf("evalMode is invalid")
 	}
 
-	err = UpsertRating(path_rating, qid, rating, now, eval)
+	err = UpsertRating(path_rating, qid, rating, NowS(), eval)
 	if err != nil {
 		return nil, err
 	}
@@ -123,9 +123,71 @@ func QuestionRate(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	return ToJSON(M{
 		"status":      "success",
-		"time":        time.Now().Format("2006-01-02 15:04:05"),
+		"time":        NowS(),
 		"quiz":        quiz,
 		"question_id": qid,
 		"info":        fmt.Sprintf("Question [%s] is rated as [%s]", qid, rating),
 	}), nil
+}
+
+// 评分 w -> 过期天数阈值, same as "qa_count"
+var ratingThresholdDays = map[int]int{
+	1: 60,
+	2: 21,
+	3: 7,
+	4: 3,
+	5: 1,
+}
+
+// FetchOverdueRatedIDs 读取 TSV 文件 ratingPath(列: id, w, datetime, em, ...),
+// 返回满足以下条件的 id 列表:
+//   - id 非空
+//   - w 是 1~5 之一
+//   - em == "SUB"
+//   - datetime 能按 "YYYY-MM-DD HH:MM:SS" 解析
+//   - now - datetime > 阈值天数(w 对应)
+//
+// now 作为参数传入,便于测试。
+// 时间按本地时区解析(与 awk mktime 一致)。
+// 文件不存在时返回 nil, nil(对应原脚本没有处理错误的行为可自行改成返回 err)。
+func FetchOverdueRatedIDs(ratingPath string, now time.Time) ([]string, error) {
+	f, err := os.Open(ratingPath)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	var ids []string
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
+	for sc.Scan() {
+		fields := strings.Split(sc.Text(), "\t")
+		if len(fields) < 4 {
+			continue // 缺列:id/w/dt/em 都要有(awk 里缺列的 em 为空,同样会被跳过)
+		}
+		id, wStr, dt, em := fields[0], fields[1], fields[2], fields[3]
+		if id == "" || em != "SUB" {
+			continue
+		}
+
+		w, err := strconv.Atoi(strings.TrimSpace(wStr))
+		if err != nil {
+			continue
+		}
+		th, ok := ratingThresholdDays[w]
+		if !ok {
+			continue
+		}
+		ts, err := time.ParseInLocation("2006-01-02 15:04:05", strings.TrimSpace(dt), time.Local)
+		if err != nil {
+			continue
+		}
+		if now.Sub(ts) > time.Duration(th)*24*time.Hour {
+			ids = append(ids, id)
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return nil, fmt.Errorf("读取 %s 失败: %w", ratingPath, err)
+	}
+	return ids, nil
 }

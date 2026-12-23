@@ -8,7 +8,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
@@ -105,13 +104,13 @@ func isDigits(s string) bool {
 
 func QidPrevNext(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	reqQid := false
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, reqQid)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, reqQid)
 	if err != nil {
 		return nil, err
 	}
 	path_quiz := GetField(mPath, "path_quiz")
-	qid := GetField(obj, "qid")
-	now := time.Now().Format("2006-01-02 15:04:05")
+	qid := GetField(params, "qid")
+	now := NowS()
 	if reqQid {
 		if !IsUUID(qid) {
 			return nil, fmt.Errorf("qid is invalid")

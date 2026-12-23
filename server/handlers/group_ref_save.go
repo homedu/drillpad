@@ -10,12 +10,12 @@ import (
 )
 
 func GroupRefSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil {
 		return nil, err
 	}
 
-	group := GetField(obj, "group")
+	group := GetField(params, "group")
 	if group == "" {
 		return ToJSON(M{
 			"status": "success",
@@ -24,7 +24,7 @@ func GroupRefSave(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		}), nil
 	}
 
-	content := GetField(obj, "content")
+	content := GetField(params, "content")
 	dir_group_ref := GetField(mPath, "dir_group_ref")
 	group_ref_file := filepath.Join(dir_group_ref, group+".html")
 	if content == "" {

@@ -11,12 +11,12 @@ import (
 )
 
 func GroupsRefFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil {
 		return nil, err
 	}
 
-	group_list := GetFieldAsArray[string](obj, "groups", []string{",", " ", "\n", "\t"})
+	group_list := GetFieldAsArray[string](params, "groups", []string{",", " ", "\n", "\t"})
 	if len(group_list) == 0 {
 		return ToJSON(M{
 			"status":  "success",

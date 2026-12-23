@@ -166,3 +166,5 @@ scripts/self-check/*.txt
 server/*.exe
 server/temp
 server/temp_out
+server/handlers/*.tsv
+server/utils/*.tsv

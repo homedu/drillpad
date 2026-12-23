@@ -6,6 +6,6 @@
         "web_quiz"
     ],
     "dependencies": {
-        "@types/bun": "^1.4.5"
+        "@types/bun": "^1.5.0"
     }
 }

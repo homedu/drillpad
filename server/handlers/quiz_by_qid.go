@@ -6,19 +6,18 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
 func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, dir_user, err := validateUser(msg.Data, true)
+	params, _, dir_user, err := validateUser(msg.Data, true)
 	if err != nil {
 		return nil, err
 	}
 
-	qid := GetField(obj, "qid")
+	qid := GetField(params, "qid")
 	if !IsUUID(qid) {
 		return nil, fmt.Errorf("question id [%s] is invalid", qid)
 	}
@@ -41,7 +40,7 @@ func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		if slices.Contains(qid_list, qid) {
 			return ToJSON(M{
 				"status": "success",
-				"time":   time.Now().Format("2006-01-02 15:04:05"),
+				"time":   NowS(),
 				"found":  true,
 				"quiz":   strings.TrimSuffix(file, ".tsv"),
 				"info":   fmt.Sprintf("Question_ID [%s] is in Quiz [%s]", qid, file),
@@ -51,7 +50,7 @@ func QuizByQuestionID(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	return ToJSON(M{
 		"status": "fail",
-		"time":   time.Now().Format("2006-01-02 15:04:05"),
+		"time":   NowS(),
 		"found":  false,
 		"quiz":   "",
 		"info":   fmt.Sprintf("Quiz NOT FOUND with Question_ID [%s]", qid),

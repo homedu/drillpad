@@ -12,7 +12,7 @@ import (
 )
 
 func GroupRefDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	params, _, _, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if strings.Contains(err.Error(), "NOT FOUND") {
 			return ToJSON(M{
@@ -24,7 +24,7 @@ func GroupRefDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	}
 
 	dir_group_ref := GetField(mPath, "dir_group_ref")
-	group := GetField(obj, "group")
+	group := GetField(params, "group")
 	if group == "" {
 		return ToJSON(M{
 			"status": "success",

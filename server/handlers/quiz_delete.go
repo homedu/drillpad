@@ -6,20 +6,18 @@ import (
 	"fmt"
 	"os"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
 
 func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	now := time.Now().Format("2006-01-02 15:04:05")
 	_, _, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON(M{
 				"status": "success",
-				"time":   now,
+				"time":   NowS(),
 				"info":   fmt.Sprintf("Quiz [%s] has been deleted", quiz),
 			}), nil
 		}
@@ -56,7 +54,7 @@ func QuizDelete(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 
 	return ToJSON(M{
 		"status": "success",
-		"time":   now,
+		"time":   NowS(),
 		"info":   fmt.Sprintf("Quiz [%s] has been deleted", quiz),
 	}), nil
 }

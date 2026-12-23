@@ -48,7 +48,7 @@ func validateUser(data []byte, reqUser bool) (M, string, string, error) {
 //
 // mPath [key]: path_quiz; dir_quiz_ref; path_question_note; path_question_prompt; dir_group_ref;
 //
-// mPath [key]: dir_ans_rec; path_rec_correct; path_rec_incorrect; path_rec_blank; path_ebhs;
+// mPath [key]: dir_ans_rec; path_rec_correct; path_rec_incorrect; path_rec_blank;
 //
 // mPath [key]: path_rating;
 func validateUserQuiz(data []byte, reqUser, reqQuiz, reqQid bool) (M, string, string, M, error) {
@@ -123,7 +123,6 @@ func validateUserQuiz(data []byte, reqUser, reqQuiz, reqQid bool) (M, string, st
 	mPath["path_rec_correct"] = filepath.Join(dir_ans_rec, "correct.tsv")
 	mPath["path_rec_incorrect"] = filepath.Join(dir_ans_rec, "incorrect.tsv")
 	mPath["path_rec_blank"] = filepath.Join(dir_ans_rec, "blank.tsv")
-	mPath["path_ebhs"] = filepath.Join(dir_ans_rec, "ebhs.tsv")
 
 	return obj, user, quiz, mPath, nil
 }

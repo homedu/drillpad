@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"testing"
 
@@ -60,7 +61,7 @@ func TestQuizNew(t *testing.T) {
 	t.Chdir("..")
 	data, err := json.Marshal(M{
 		"user": "qmiao",
-		"quiz": "English/Writing/write-3",
+		"quiz": "AZ-900",
 	})
 	if err != nil {
 		panic(err)
@@ -212,7 +213,7 @@ func TestQuestionRate(t *testing.T) {
 		panic(err)
 	}
 
-	resp, err := QuestionRate(t.Context(), &nats.Msg{Data: data})
+	resp, err := RateQuestion(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return
@@ -527,6 +528,44 @@ func TestGroupsRefFetch(t *testing.T) {
 	}
 
 	resp, err := GroupsRefFetch(t.Context(), &nats.Msg{Data: data})
+	if err != nil {
+		t.Errorf("--> %v", err)
+		return
+	}
+	t.Log(string(resp))
+}
+
+func TestRecCorrect(t *testing.T) {
+	RecCorrect("./correct.tsv", "./incorrect.tsv", "ABE", "CDF", "foo", "BAR")
+}
+
+func TestFetchCorrect(t *testing.T) {
+	r := FetchCorrect("./correct.tsv")
+	fmt.Println(r)
+}
+
+func TestRecIncorrect(t *testing.T) {
+	RecIncorrect("./incorrect.tsv", "./correct.tsv", "ABE", "CDF")
+}
+
+func TestRecBlank(t *testing.T) {
+	RecBlank("./blank.tsv", "./correct.tsv", "./incorrect.tsv", "BAZ", "CDF", "BLANK-1")
+}
+
+func TestAnswerRecord(t *testing.T) {
+	t.Chdir("..")
+	data, err := json.Marshal(M{
+		"user":      "qmiao",
+		"quiz":      "AZ-900",
+		"correct":   "d7e65b0c-a045-4c65-a777-48a410323bd7",
+		"incorrect": "81494d4f-fb59-4307-a740-262b9f3b1cf8 ba5de957-aeef-4f8d-821f-6cf5f7ce16ea",
+		"blank":     "92b45545-5d43-4b90-ae98-5ee2105554d9",
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	resp, err := AnswerRecord(t.Context(), &nats.Msg{Data: data})
 	if err != nil {
 		t.Errorf("--> %v", err)
 		return

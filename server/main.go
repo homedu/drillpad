@@ -48,7 +48,7 @@ func main() {
 	must(mgr.Register("quiz-delete", n, handlers.QuizDelete))
 	must(mgr.Register("quiz-by-qid", n, handlers.QuizByQuestionID))
 	must(mgr.Register("questions-rate-fetch", n, handlers.QuestionsRateFetch))
-	must(mgr.Register("question-rate", n, handlers.QuestionRate))
+	must(mgr.Register("question-rate", n, handlers.RateQuestion))
 	must(mgr.Register("question-rate-fetch", n, handlers.QuestionRateFetch))
 	must(mgr.Register("question-prompt-save", n, handlers.QuestionPromptSave))
 	must(mgr.Register("question-prompt-fetch", n, handlers.QuestionPromptFetch))
@@ -64,6 +64,7 @@ func main() {
 	must(mgr.Register("group-ref-save", n, handlers.GroupRefSave))
 	must(mgr.Register("group-ref-fetch", n, handlers.GroupRefFetch))
 	must(mgr.Register("groups-ref-fetch", n, handlers.GroupsRefFetch))
+	must(mgr.Register("answer-record", n, handlers.AnswerRecord))
 
 	//////////////////////////////////////////////////////////////
 
@@ -79,7 +80,7 @@ func main() {
 		return
 	}
 
-	TOPICS, err := AnysToStrings(slices.Collect(maps.Values(raw)))
+	TOPICS, err := AnysToStrs(slices.Collect(maps.Values(raw)))
 	if !EqualIgnoreOrder(TOPICS, mgr.Subjects()) {
 		d1 := Difference(TOPICS, mgr.Subjects())
 		b1, _ := json.MarshalIndent(d1, "", "  ")

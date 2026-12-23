@@ -9,7 +9,7 @@ import (
 )
 
 func GroupList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
+	params, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, true, false)
 	if err != nil {
 		if ContainsAll(err.Error(), "QUIZ", "NOT FOUND") {
 			return ToJSON(M{
@@ -21,7 +21,7 @@ func GroupList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
-	grp_col_no := GetField(obj, "group_col_no", "3")
+	grp_col_no := GetField(params, "group_col_no", "3")
 	path_quiz := GetField(mPath, "path_quiz")
 
 	groups, err := ColumnListDist(path_quiz, AtoI0(grp_col_no))

@@ -9,75 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"strconv"
 	"strings"
-	"time"
 
 	. "github.com/homedu/quiz-drill-pad/server/utils"
 	"github.com/nats-io/nats.go"
 )
-
-// 评分 w -> 过期天数阈值, same as "qa_count"
-var ratingThresholdDays = map[int]int{
-	1: 60,
-	2: 21,
-	3: 7,
-	4: 3,
-	5: 1,
-}
-
-// OverdueRatedIDs 读取 TSV 文件 ratingPath(列: id, w, datetime, em, ...),
-// 返回满足以下条件的 id 列表:
-//   - id 非空
-//   - w 是 1~5 之一
-//   - em == "SUB"
-//   - datetime 能按 "YYYY-MM-DD HH:MM:SS" 解析
-//   - now - datetime > 阈值天数(w 对应)
-//
-// now 作为参数传入,便于测试;传 time.Now() 即可。
-// 时间按本地时区解析(与 awk mktime 一致)。
-// 文件不存在时返回 nil, nil(对应原脚本没有处理错误的行为可自行改成返回 err)。
-func OverdueRatedIDs(ratingPath string, now time.Time) ([]string, error) {
-	f, err := os.Open(ratingPath)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-
-	var ids []string
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024)
-	for sc.Scan() {
-		fields := strings.Split(sc.Text(), "\t")
-		if len(fields) < 4 {
-			continue // 缺列:id/w/dt/em 都要有(awk 里缺列的 em 为空,同样会被跳过)
-		}
-		id, wStr, dt, em := fields[0], fields[1], fields[2], fields[3]
-		if id == "" || em != "SUB" {
-			continue
-		}
-
-		w, err := strconv.Atoi(strings.TrimSpace(wStr))
-		if err != nil {
-			continue
-		}
-		th, ok := ratingThresholdDays[w]
-		if !ok {
-			continue
-		}
-		ts, err := time.ParseInLocation("2006-01-02 15:04:05", strings.TrimSpace(dt), time.Local)
-		if err != nil {
-			continue
-		}
-		if now.Sub(ts) > time.Duration(th)*24*time.Hour {
-			ids = append(ids, id)
-		}
-	}
-	if err := sc.Err(); err != nil {
-		return nil, fmt.Errorf("读取 %s 失败: %w", ratingPath, err)
-	}
-	return ids, nil
-}
 
 type quizRec struct {
 	id         string
@@ -239,9 +175,7 @@ func QuizGen(quizFile, quizOutAbs string, count int, idsInc, idsExc []string) (i
 	out := incPool
 	if len(out) < count {
 		needed := count - len(out)
-		if needed > len(candPool) {
-			needed = len(candPool)
-		}
+		needed = min(needed, len(candPool))
 		out = append(append([]quizRec{}, incPool...), candPool[:needed]...)
 	}
 
@@ -267,14 +201,13 @@ func QuizGen(quizFile, quizOutAbs string, count int, idsInc, idsExc []string) (i
 }
 
 func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
-	obj, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, false, false)
+	params, user, quiz, mPath, err := validateUserQuiz(msg.Data, true, false, false)
 	if err != nil && !strings.Contains(err.Error(), "INVALID QID") {
 		return nil, err
 	}
 
-	dir_user := GetField(mPath, "dir_user")
 	path_quiz := GetField(mPath, "path_quiz")
-	count := GetField(obj, "count", "100")
+	count := GetField(params, "count", "100")
 	FETCH_ROOT := filepath.Join("/", "var", "www", "qdp_users")
 	switch runtime.GOOS {
 	case "windows":
@@ -288,73 +221,62 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if err := EnsureFile(opath_quiz_abs); err != nil {
 		return nil, err
 	}
-	DIR_REC := filepath.Join(dir_user, "answer_record", quiz)
-	if err := EnsureDir(DIR_REC); err != nil {
-		return nil, err
-	}
-	rec_correct := filepath.Join(DIR_REC, "correct.tsv")
-	if err := EnsureFile(rec_correct); err != nil {
-		return nil, err
-	}
-	rec_incorrect := filepath.Join(DIR_REC, "incorrect.tsv")
-	if err := EnsureFile(rec_incorrect); err != nil {
-		return nil, err
-	}
-	rec_blank := filepath.Join(DIR_REC, "blank.tsv")
-	if err := EnsureFile(rec_blank); err != nil {
-		return nil, err
-	}
-	DIR_RAT := filepath.Join(dir_user, "rating")
-	if err := EnsureDir(DIR_RAT); err != nil {
-		return nil, err
-	}
-	rating := filepath.Join(DIR_RAT, quiz+".tsv")
-	if err := EnsureFile(rating); err != nil {
-		return nil, err
-	}
+
+	rec_correct := GetField(mPath, "path_rec_correct")
+	rec_incorrect := GetField(mPath, "path_rec_incorrect")
+	rec_blank := GetField(mPath, "path_rec_blank")
+	rating := GetField(mPath, "path_rating")
 
 	//////////////////////////////////////////
 
-	now := time.Now()
-
 	// 强制添加的：做错的，未做完的，标星主观题到期的
-	ids_inc_incorrect, err := ColumnList(rec_incorrect, 1)
-	if err != nil {
-		return nil, err
-	}
-	ids_inc_blank, err := ColumnList(rec_blank, 1)
-	if err != nil {
-		return nil, err
-	}
-	ids_inc_rated, err := OverdueRatedIDs(rating, now)
+	ids_incorrect := FetchIncorrect(rec_incorrect)
+	ids_blank := FetchBlank(rec_blank)
+	ids_inc_rated, err := FetchOverdueRatedIDs(rating, Now())
 	if err != nil {
 		return nil, err
 	}
 
 	// 添加剩下范围内要剔除的：作对的，所有标星主观题
-	ids_exc_correct, err := ColumnList(rec_correct, 1)
-	if err != nil {
-		return nil, err
-	}
-	ids_exc_rated, err := ColumnList(rating, 1)
+	ids_correct := FetchCorrect(rec_correct)
+	ids_all_rated, err := ColumnList(rating, 1)
 	if err != nil {
 		return nil, err
 	}
 
-	ids_inc := MergeSlices(ids_inc_incorrect, ids_inc_rated, ids_inc_blank)
-	ids_exc := MergeSlices(ids_exc_correct, ids_exc_rated) // 标星的主观题除非上面加入，否则一律屏蔽
+	ids_inc := MergeSlices(ids_incorrect, ids_inc_rated, ids_blank)
+	ids_exc := MergeSlices(ids_correct, ids_all_rated) // 标星的主观题除非上面加入，否则一律屏蔽
 
 	// ID 一致性检查
 	ids_quiz, err := ColumnList(path_quiz, 1)
 	if err != nil {
 		return nil, err
 	}
+
+	idsOnlyCor := Difference(ids_correct, ids_quiz)
+	idsOnlyInc := Difference(ids_incorrect, ids_quiz)
+	idsOnlyBlk := Difference(ids_blank, ids_quiz)
+	idsOnlyRat := Difference(ids_all_rated, ids_quiz)
+
+	msg_cor := ""
+	if len(idsOnlyCor) > 0 {
+		msg_cor = fmt.Sprintf("\nNOT in Quiz BUT in REC_CORRECT: %v", idsOnlyCor)
+	}
+	msg_inc := ""
+	if len(idsOnlyInc) > 0 {
+		msg_inc = fmt.Sprintf("\nNOT in Quiz BUT in REC_INCORRECT: %v", idsOnlyInc)
+	}
+	msg_blk := ""
+	if len(idsOnlyBlk) > 0 {
+		msg_blk = fmt.Sprintf("\nNOT in Quiz BUT in REC_BLANK: %v", idsOnlyBlk)
+	}
+	msg_rat := ""
+	if len(idsOnlyRat) > 0 {
+		msg_rat = fmt.Sprintf("\nNOT in Quiz BUT in REC_RATING: %v", idsOnlyRat)
+	}
+
 	if len(Difference(ids_inc, ids_quiz)) > 0 || len(Difference(ids_exc, ids_quiz)) > 0 {
-		eid_in := fmt.Sprintf("\nNOT in Quiz BUT in REC_INCORRECT: %v", Difference(ids_inc_incorrect, ids_quiz))
-		eid_bl := fmt.Sprintf("\nNOT in Quiz BUT in REC_BLANK: %v", Difference(ids_inc_blank, ids_quiz))
-		eid_co := fmt.Sprintf("\nNOT in Quiz BUT in REC_CORRECT: %v", Difference(ids_exc_correct, ids_quiz))
-		eid_ra := fmt.Sprintf("\nNOT in Quiz BUT in REC_RATING: %v", Difference(ids_exc_rated, ids_quiz))
-		return nil, fmt.Errorf("Rec-IDs or Rating-IDs are NOT consistent to Quiz-IDs: %s %s %s %s", eid_in, eid_bl, eid_co, eid_ra)
+		return nil, fmt.Errorf("RecIDs or RatingIDs are NOT consistent to QuizIDs: %s%s%s%s", msg_inc, msg_blk, msg_cor, msg_rat)
 	}
 
 	nGen := 0
@@ -365,11 +287,11 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
-	maps.Copy(obj, M{
+	maps.Copy(params, M{
 		"status": "success",
-		"time":   now.Format("2006-01-02 15:04:05"),
+		"time":   NowS(),
 		"path":   "/" + opath_quiz,
 		"info":   fmt.Sprintf("%d questions are generated", nGen),
 	})
-	return ToJSON(obj), nil
+	return ToJSON(params), nil
 }
