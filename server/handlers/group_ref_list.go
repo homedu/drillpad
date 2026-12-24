@@ -16,8 +16,8 @@ func GroupRefList(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 		return nil, err
 	}
 
-	dir_quiz_ref := GetField(mPath, "dir_quiz_ref")
-	list, err := ListDeepFileNames(dir_quiz_ref, true, ".html")
+	dir_group_ref := GetField(mPath, "dir_group_ref")
+	list, err := ListDeepFileNames(dir_group_ref, true, ".html")
 	if err != nil {
 		return nil, err
 	}

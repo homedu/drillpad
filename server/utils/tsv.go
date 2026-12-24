@@ -143,6 +143,9 @@ func GroupSortTSV(path string, groupCol, sortCol int, inPlace bool) ([][]string,
 	if err := cmd.Run(); err != nil {
 		return nil, fmt.Errorf("mlr 执行失败: %w, stderr: %s", err, strings.TrimSpace(stderr.String()))
 	}
+	if err := os.Chmod(path, 0644); err != nil {
+		return nil, err
+	}
 
 	// 就地模式:结果已写回原文件,stdout 为空
 	if inPlace {

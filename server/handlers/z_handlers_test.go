@@ -444,7 +444,7 @@ func TestGroupRefList(t *testing.T) {
 	t.Chdir("..")
 	data, err := json.Marshal(M{
 		"user": "qmiao",
-		"quiz": "wordly-wise-5",
+		"quiz": "AZ-900",
 	})
 	if err != nil {
 		panic(err)

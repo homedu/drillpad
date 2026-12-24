@@ -164,6 +164,7 @@ scripts/deploy/uploads
 scripts/self-check/*.txt
 
 server/*.exe
+server/server
 server/temp
 server/temp_out
 server/handlers/*.tsv

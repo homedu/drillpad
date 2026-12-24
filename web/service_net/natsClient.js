@@ -44,6 +44,16 @@ export class NatsResponseParseError extends NatsClientError {
 /** 关闭连接过程中出现的异常 */
 export class NatsCloseError extends NatsClientError { }
 
+export function describeErrorN(err) {
+    if (err instanceof NatsConnectError) return "无法连接 NATS 服务器";
+    if (err instanceof NatsNotConnectedError) return "NATS 连接不可用，请稍后重试";
+    if (err instanceof NatsRequestTimeoutError) return "请求超时";
+    if (err instanceof NatsNoRespondersError) return "没有服务在处理该请求";
+    if (err instanceof NatsResponseParseError) return "响应内容格式错误";
+    if (err instanceof NatsRequestFailedError) return "请求失败";
+    return err?.message ?? String(err);
+}
+
 /* ============================================================
  * 连接管理
  * ============================================================ */

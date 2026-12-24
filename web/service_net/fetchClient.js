@@ -46,6 +46,16 @@ export class FetchFileHttpError extends FetchFileError {
 /** HTTP 状态是 2xx，但读取响应体（.text()）时出错 */
 export class FetchFileReadError extends FetchFileError { }
 
+export function describeErrorF(err) {
+    if (err instanceof FetchFileInvalidPathError) return "文件路径非法";
+    if (err instanceof FetchFileTimeoutError) return "文件拉取超时";
+    if (err instanceof FetchFileNetworkError) return "文件拉取网络错误";
+    if (err instanceof FetchFileNotFoundError) return "文件不存在";
+    if (err instanceof FetchFileHttpError) return `文件拉取失败(HTTP ${err.status})`;
+    if (err instanceof FetchFileReadError) return "文件内容读取失败";
+    return err?.message ?? String(err);
+}
+
 /* ============================================================
  * 主函数
  * ============================================================ */

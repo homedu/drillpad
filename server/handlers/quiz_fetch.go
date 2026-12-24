@@ -180,7 +180,11 @@ func QuizGen(quizFile, quizOutAbs string, count int, idsInc, idsExc []string) (i
 	}
 
 	f, err := os.Create(quizOutAbs)
+	// f, err := os.OpenFile(quizOutAbs, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 	if err != nil {
+		return 0, err
+	}
+	if err := f.Chmod(0644); err != nil {
 		return 0, err
 	}
 	w := bufio.NewWriter(f)
@@ -274,7 +278,6 @@ func QuizFetch(ctx context.Context, msg *nats.Msg) ([]byte, error) {
 	if len(idsOnlyRat) > 0 {
 		msg_rat = fmt.Sprintf("\nNOT in Quiz BUT in REC_RATING: %v", idsOnlyRat)
 	}
-
 	if len(Difference(ids_inc, ids_quiz)) > 0 || len(Difference(ids_exc, ids_quiz)) > 0 {
 		return nil, fmt.Errorf("RecIDs or RatingIDs are NOT consistent to QuizIDs: %s%s%s%s", msg_inc, msg_blk, msg_cor, msg_rat)
 	}
